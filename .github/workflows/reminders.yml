@@ -31,4 +31,14 @@ jobs:
           set -euo pipefail
           TOKEN=$(curl --fail --silent --show-error -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=temuul-push" | jq -er .value)
           echo "::add-mask::$TOKEN"
-          curl --fail --silent --show-error --max-time 40 --retry 1 -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"action":"tick"}' https://temuul.vercel.app/api/push
+          curl --fail-with-body --silent --show-error --max-time 40 --retry 1 -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"action":"tick"}' https://temuul.vercel.app/api/push
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            for i in {1..10}; do
+              sleep 6
+              if curl --fail --silent --show-error --max-time 10 -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"action":"check"}' https://temuul.vercel.app/api/push | jq -e '.passed' >/dev/null; then
+                echo "Delayed queue probe delivered"
+                exit 0
+              fi
+            done
+            exit 1
+          fi

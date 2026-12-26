@@ -68,16 +68,30 @@ async function deliver(device,payload){
     return false;
   }
 }
-async function tick(token,res){
+async function tick(token,res,action){
   let payload;
   try{
     ({payload}=await jwtVerify(token,jwks,{issuer:github,audience:'temuul-push',algorithms:['RS256']}));
-  }catch{return res.status(401).end();}
-  if(payload.workflow_ref!=='eba99-ping/MyLifeTracker/.github/workflows/reminders.yml@refs/heads/main'||!['schedule','workflow_dispatch','push'].includes(payload.event_name))return res.status(403).end();
-  if(payload.event_name==='push'&&payload.sha!==process.env.VERCEL_GIT_COMMIT_SHA)return res.status(403).end();
-  await runDue();
-  if(payload.event_name==='push')await wake(Date.now()+5000);
-  return res.status(200).json({ok:true});
+  }catch{return res.status(401).json({error:'signature'});}
+  if(payload.workflow_ref!=='eba99-ping/MyLifeTracker/.github/workflows/reminders.yml@refs/heads/main'||!['schedule','workflow_dispatch','push'].includes(payload.event_name))return res.status(403).json({error:'workflow'});
+  if(payload.event_name==='push'&&payload.sha!==process.env.VERCEL_GIT_COMMIT_SHA)return res.status(403).json({error:'release'});
+  let stage='registry';
+  try{
+    if(action==='check'){
+      const probe=await get('queue-probe.json',{access:'private',useCache:false});
+      const passed=probe?.statusCode===200&&(await new Response(probe.stream).json()).sha===payload.sha;
+      return res.status(200).json({passed});
+    }
+    await runDue(step=>{stage=step;});
+    if(payload.event_name==='push'){
+      stage='probe';
+      await queue.send('temuul-reminders',{probe:payload.sha,at:Date.now()+5000},{delaySeconds:5,retentionSeconds:600,idempotencyKey:'probe-'+payload.sha});
+    }
+    return res.status(200).json({ok:true});
+  }catch(e){
+    const reason=String(e.name||'Error').replace(/[^a-zA-Z]/g,'').slice(0,60);
+    return res.status(503).json({stage,reason,status:Number(e.statusCode)||0});
+  }
 }
 
 // Keep only a wake-up time in the queue. Cancellations, logout and moved
@@ -99,7 +113,7 @@ function nextTime(list){
   }
   return next;
 }
-export async function runDue(){
+export async function runDue(stage=()=>{}){
   const db=await read(),now=Date.now(),jobs=[];
   let changed=false;
   for(const d of db.list){
@@ -117,6 +131,7 @@ export async function runDue(){
       if(latest)jobs.push([d,{tag:'reminder-'+latest[0]+'-'+study,url:study?'/#study':'/#today',body:study?'Хичээлийн сануулга':'Ажлын сануулга'},latest]);
     }
   }
+  stage('claim');
   if(changed)await save(db);
   const failed=[];
   await Promise.all(jobs.map(async ([d,p,entry])=>{
@@ -134,6 +149,7 @@ export async function runDue(){
     await save(fresh);
     db.list=fresh.list;
   }
+  stage('schedule');
   const next=nextTime(db.list);
   if(Number.isFinite(next))await wake(Math.max(now+1000,next<=now?now+30000:next),now);
   console.info('Reminder queue processed',{jobs:jobs.length,failed:failed.length});
@@ -151,7 +167,7 @@ export default async function handler(req,res){
   if(!process.env.TEMUUL_PUSH_KEYS||!process.env.BLOB_READ_WRITE_TOKEN)return res.status(503).end();
   try{
     const b=req.body||{};
-    if(b.action==='tick')return await tick(token,res);
+    if(b.action==='tick'||b.action==='check')return await tick(token,res,b.action);
     if(!['subscribe','send','remove','test','later'].includes(b.action))return res.status(400).end();
     const uid=await auth(token);
     if(!uid)return res.status(401).end();
