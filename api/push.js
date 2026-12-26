@@ -105,9 +105,94 @@ async function wake(at,now=Date.now()){
     idempotencyKey:'at-'+due
   });
 }
+// One future local-time greeting per device, independent of the planner horizon.
+const greetings=[
+  {hour:8,mn:[
+    '☀️ Өглөөний мэнд! Сайхан амарсан уу? Өнөөдрийг тайван эхлээрэй.',
+    '🌤️ Сайн унтав уу? Цонхоо онгойлгоод жаахан цэвэр агаар амьсгалах уу?',
+    '🌱 Өглөөний мэнд! Өнөөдөр өөртөө ямар жижигхэн баяр бэлэглэх вэ?',
+    '☀️ Сайхан амарсан уу? Өглөөний цайгаа тухтай уугаарай.',
+    '🌼 Шинэ өглөөний мэнд! Өнөөдөр чамд нэг сайхан зүйл тохиолдоосой.',
+    '🌤️ Өглөөний мэнд! Дуртай дуугаа тавиад өдрөө эхлүүлэх үү?',
+    '☀️ Сайхан амарсан уу? Өнөөдөр яаралгүй, өөрийнхөө хэмнэлээр урагшлаарай.'
+  ],en:[
+    '☀️ Good morning! Did you sleep well? Take your time waking up.',
+    '🌤️ Morning! How about a little fresh air by the window?',
+    '🌱 Good morning! What small treat will you give yourself today?',
+    '☀️ Sleep well? Enjoy a quiet moment with your breakfast.',
+    '🌼 Good morning! I hope something lovely surprises you today.',
+    '🌤️ Morning! How about starting the day with your favorite song?',
+    '☀️ Rested up? Take today at your own pace.'
+  ]},
+  {hour:13,mn:[
+    '🍲 Өдрийн мэнд! Хоолоо идсэн үү? Жаахан тухлаарай.',
+    '🌿 Өдөр чинь хэр өнгөрч байна? Түр завсарлаад мөрөө суллаарай.',
+    '💧 Өдрийн мэнд! Нэг аяга ус уугаад цааш үргэлжлүүлэх үү?',
+    '☁️ Зав гарвал гадаа жаахан алхаарай. Үдээс хойших ажилд нь амжилт!',
+    '🍎 Хоолоо идсэн үү? Өнөөдрийн хамгийн гоё мөч чинь юу байв?',
+    '🌻 Өдрийн мэнд! Хэдхэн минут дуртай зүйлдээ зориулаарай.',
+    '🌿 Өдөр чинь завгүй байна уу? Түр амсхийгээд нэг нэгээр нь хийгээрэй.'
+  ],en:[
+    '🍲 How about lunch? Take a little time to enjoy it.',
+    '🌿 How is your day going? Pause and relax your shoulders.',
+    '💧 Afternoon check-in! Time for a glass of water?',
+    '☁️ Got a moment for a short walk? Have a lovely afternoon.',
+    '🍎 Had lunch yet? What’s been the best part of your day so far?',
+    '🌻 Good afternoon! Take a few minutes for something you love.',
+    '🌿 Busy day? Take a breather, then one thing at a time.'
+  ]},
+  {hour:22,mn:[
+    '🌙 Өнөөдөр их хичээлээ. Одоо тухтай амраарай. Сайхан зүүдлээрэй!',
+    '✨ Унтахаасаа өмнө өнөөдрийн нэг сайхан мөчөө санаарай. Сайхан амраарай!',
+    '🌙 Өнөөдөр ямар ч өдөр байсан, одоо амрах цаг. Сайхан нойрсоорой.',
+    '💫 Маргааш дахиад уулзъя. Дулаахан хучаад сайхан амраарай!',
+    '🌌 Өдрийн ажлаа түр орхиод өөртөө амрах зав гаргаарай. Сайхан зүүдлээрэй.',
+    '🌙 Оройн мэнд! Утсаа түр тавиад тухтай амрах уу? Сайхан нойрсоорой.',
+    '✨ Өнөөдөр хийсэн жижиг зүйлсээрээ ч бахархаарай. Сайхан амраарай!'
+  ],en:[
+    '🌙 You worked hard today. Rest easy and sweet dreams!',
+    '✨ Think of one lovely moment from today. Sleep well!',
+    '🌙 Whatever today brought, you can rest now. Good night.',
+    '💫 See you tomorrow. Get cozy and sleep well!',
+    '🌌 Leave the day’s work for tomorrow. Sweet dreams.',
+    '🌙 Ready to put your phone down and get cozy? Good night!',
+    '✨ Be proud of the little things you did today. Sleep well!'
+  ]}
+];
+function localClock(zone){
+  return new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+}
+function wallTime(clock,ms){
+  const parts=Object.fromEntries(clock.formatToParts(ms).map(p=>[p.type,+p.value]));
+  return Date.UTC(parts.year,parts.month-1,parts.day,parts.hour,parts.minute);
+}
+function nextGreeting(zone,lang,now){
+  const clock=localClock(zone),wall=wallTime(clock,now),day=Math.floor(wall/86400000);
+  const next=greetings.findIndex(g=>g.hour>new Date(wall).getUTCHours());
+  const slot=next<0?0:next,localDay=day+Number(next<0);
+  const target=localDay*86400000+greetings[slot].hour*3600000;
+  // Re-evaluate the target's offset across daylight-saving changes.
+  let at=target;
+  for(let i=0;i<3;i++){
+    const delta=target-wallTime(clock,at);
+    if(!delta)break;
+    at+=delta;
+  }
+  return {zone,lang,slot,day:localDay,at};
+}
+function greetingConfig(options,previous,now){
+  if(options===undefined)return previous;
+  const {zone,lang,enabled}=options||{};
+  if(typeof zone!=='string'||!zone||zone.length>80||!['mn','en'].includes(lang)||
+    (enabled!==undefined&&typeof enabled!=='boolean'))throw Error('invalid greeting preferences');
+  if(enabled===false||(enabled===undefined&&previous===null))return null;
+  if(previous?.zone===zone)return {...previous,lang};
+  return nextGreeting(zone,lang,now);
+}
 function nextTime(list){
   let next=Infinity;
   for(const d of list){
+    if(d.greeting)next=Math.min(next,d.greeting.at);
     if(d.testAt)next=Math.min(next,d.testAt);
     for(const [at] of d.events)next=Math.min(next,at);
   }
@@ -119,6 +204,16 @@ export async function runDue(stage=()=>{}){
   for(const d of db.list){
     const ready=d.events.filter(([at])=>at<=now);
     const test=d.testAt&&d.testAt<=now;
+    const g=d.greeting;
+    if(g&&g.at<=now){
+      changed=true;
+      const active=now-d.updated<90*86400000;
+      d.greeting=active?nextGreeting(g.zone,g.lang,now):undefined;
+      if(active&&now-g.at<30*60000){
+        const pool=greetings[g.slot][g.lang];
+        jobs.push([d,{tag:'greeting-'+g.day+'-'+g.slot,url:'/#today',body:pool[g.day%pool.length]},[g.at,3,g]]);
+      }
+    }
     if(!ready.length&&!test)continue;
     changed=true;
     d.events=d.events.filter(([at])=>at>now);
@@ -139,12 +234,14 @@ export async function runDue(stage=()=>{}){
   }));
   if(failed.length){
     const fresh=await read();
-    for(const [device,[at,kind]] of failed){
+    for(const [device,[at,kind,greeting]] of failed){
       const d=fresh.list.find(x=>x.sub.endpoint===device.sub.endpoint&&x.updated===device.updated);
       if(!d)continue;
       if(device.expired){fresh.list=fresh.list.filter(x=>x!==d);continue;}
       if(kind===2||now-at>180000)continue;
-      d.events.push([at,kind]);
+      if(kind===3){
+        if(d.greeting?.at===device.greeting?.at)d.greeting=greeting;
+      }else d.events.push([at,kind]);
     }
     await save(fresh);
     db.list=fresh.list;
@@ -182,16 +279,19 @@ export default async function handler(req,res){
       const prev=db.list.find(d=>d.sub.endpoint===sub.endpoint);
       if(prev&&prev.owner!==owner)return res.status(409).end();
       const events=b.events.filter(([at])=>at>now).sort((a,b)=>a[0]-b[0]);
+      let greeting;
+      try{greeting=greetingConfig(b.greeting,prev?.greeting,now);}
+      catch{return res.status(400).end();}
       const result=async()=>{
         let queued=true;
         try{await wake(nextTime(db.list));}
         catch(e){queued=false;console.error('Reminder scheduling failed',e.name);}
-        return res.status(200).json({ok:true,queued,count:events.length});
+        return res.status(200).json({ok:true,queued,count:events.length,greetingAt:greeting?.at||null});
       };
-      if(prev&&JSON.stringify(prev.events)===JSON.stringify(events)&&now-prev.updated<86400000)return result();
+      if(prev&&JSON.stringify(prev.greeting)===JSON.stringify(greeting)&&JSON.stringify(prev.events)===JSON.stringify(events)&&now-prev.updated<86400000)return result();
       db.list=db.list.filter(d=>d.sub.endpoint!==sub.endpoint&&now-d.updated<90*86400000);
       if(db.list.filter(d=>d.owner===owner).length>=6||db.list.length>=300)return res.status(429).end();
-      db.list.push({...prev,owner,sub,events,updated:now,seen:prev?.seen||{}});
+      db.list.push({...prev,owner,sub,events,greeting,updated:now,seen:prev?.seen||{}});
       await save(db);return result();
     }
     if(b.action==='remove'){

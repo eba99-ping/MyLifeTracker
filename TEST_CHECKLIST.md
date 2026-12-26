@@ -1,5 +1,11 @@
 # Тэмүүл v2.4 test checklist
 
+### Daily greetings (v3.1.0)
+
+- Open an existing signed-in installation with push enabled. Check that the bell shows the next local slot without another permission prompt. Verify the three slots with the app closed.
+- Turn off greetings and reload. Chat and planner reminders should still work. Turn greetings on again and switch languages.
+- Run npm run check for mock clock, cancellation, resubscription, retry and time-zone coverage.
+
 ## Little Games v2.5
 
 - [ ] Six navigation buttons fit at 320/390 px without overflow; Pet and profile safe-area fixes still work.
