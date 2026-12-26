@@ -31,7 +31,18 @@ jobs:
           set -euo pipefail
           TOKEN=$(curl --fail --silent --show-error -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=temuul-push" | jq -er .value)
           echo "::add-mask::$TOKEN"
-          curl --fail-with-body --silent --show-error --max-time 40 --retry 1 -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"action":"tick"}' https://temuul.vercel.app/api/push
+          # GET and POST may reach different versions while an alias propagates.
+          for i in {1..6}; do
+            status=$(curl --silent --show-error --max-time 40 --retry 1 -o "$RUNNER_TEMP/tick.json" -w '%{http_code}' -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"action":"tick"}' https://temuul.vercel.app/api/push)
+            if [[ "$status" == "200" ]]; then break; fi
+            if [[ "$status" != "403" || "$i" == "6" ]] || ! jq -e '.error=="release"' "$RUNNER_TEMP/tick.json" >/dev/null; then
+              echo "Reminder check failed (HTTP $status)"
+              jq -c '{error,stage,reason,status}' "$RUNNER_TEMP/tick.json"
+              exit 1
+            fi
+            sleep 5
+          done
+          jq -e '.ok == true' "$RUNNER_TEMP/tick.json" >/dev/null
           if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
             for i in {1..10}; do
               sleep 6
