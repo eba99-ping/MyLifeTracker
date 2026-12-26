@@ -1794,7 +1794,7 @@
   <script src="/daily-plus.js?v=3.0.1"></script>
   <script src="/connections.js?v=3.0.1"></script>
   <script src="/world-core.js?v=3.0.1"></script>
-  <script src="/world.js?v=3.0.1"></script>
+  <script src="/world.js?v=3.0.1-r2"></script>
   <script src="/voice.js?v=3.0.1"></script>
   <script>
   (() => {
@@ -5848,7 +5848,12 @@ version:11,
           .slice(0,3);
         for(const event of due){
           globalThis.TemuulWorld?.notice(event.id,event.kind==='class'?'Хичээл эхлэх цаг боллоо':'Ажлын сануулга',event.kind==='class'?'study':'today');
-          if(await showSystemNotification(event)) reminderState.fired[event.id] = Date.now();
+          // A cold start can run this check before the authenticated world UI mounts.
+          const prefix='temuul.world.'+session.firebaseUid+'.';
+          const registered=session.mode==='cloud'&&notificationPermission()==='granted'&&navigator.onLine&&readJSON(prefix+'sub')===true;
+          const scheduled=registered&&readJSON(prefix+'scheduled');
+          const covered=Array.isArray(scheduled)&&scheduled.some(pair=>pair?.[0]===event.id&&pair[1]===event.at.getTime());
+          if(covered||await showSystemNotification(event)) reminderState.fired[event.id] = Date.now();
         }
         if(due.length) saveReminders();
         renderReminder();

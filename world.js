@@ -517,7 +517,7 @@ globalThis.TemuulWorld=(()=>{
       info(action==='later'?'20 секундын дараа илгээнэ. Одоо аппыг хаагаарай.':'Мэдэгдлийг хүргэлтийн үйлчилгээ хүлээн авлаа.',true);
     }catch(e){
       if(tag!==scope)return;
-      if(e.status===410){put('sub',false);lastSync='';}
+      if(e.status===410){put('scheduled',[]);put('sub',false);lastSync='';}
       info(pushError(e),true);
     }
   }
@@ -536,19 +536,23 @@ globalThis.TemuulWorld=(()=>{
       if(sub&&sub.options?.applicationServerKey){
         const old=btoa(String.fromCharCode(...new Uint8Array(sub.options.applicationServerKey))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
         if(old!==key){
-          if(!interactive){put('sub',false);info('Мэдэгдлээ дахин асаагаарай.');return;}
+          if(!interactive){put('scheduled',[]);put('sub',false);info('Мэдэгдлээ дахин асаагаарай.');return;}
           await sub.unsubscribe();sub=null;
         }
       }
-      if(!sub&&!interactive){put('sub',false);info('Мэдэгдлээ дахин асаагаарай.');return;}
+      if(!sub&&!interactive){put('scheduled',[]);put('sub',false);info('Мэдэгдлээ дахин асаагаарай.');return;}
       const bytes=Uint8Array.from(atob(key.replaceAll('-','+').replaceAll('_','/')+'='),x=>x.charCodeAt(0));
       sub=sub||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes});
       if(tag!==scope)return;
-      const events=ctx.data().events.filter(e=>e.at>Date.now()&&e.at-Date.now()<16*86400000).slice(0,200).map(e=>[e.at.getTime(),e.kind==='class'?1:0]);
+      const upcoming=ctx.data().events.filter(e=>e.at>Date.now()&&e.at-Date.now()<16*86400000).slice(0,200);
+      const events=upcoming.map(e=>[e.at.getTime(),e.kind==='class'?1:0]);
       const state=JSON.stringify([tag,sub.endpoint,events]);
       if(!interactive&&(lastSync===state||!get('sub',false)))return;
       const result=await server({action:'subscribe',sub:sub.toJSON(),events});
       if(tag!==scope)return;
+      // Preserve claims while the app wakes up and the server processes a due reminder.
+      const recent=get('scheduled',[]).filter(([,at])=>at<=Date.now()&&at>Date.now()-12*3600000);
+      put('scheduled',result.queued===false?recent:recent.concat(upcoming.map(e=>[e.id,e.at.getTime()])));
       put('sub',true);lastSync=result.queued===false?'':state;attempts=0;clearTimeout(retryTimer);
       if(result.queued===false)info('Чат бүртгэгдлээ. Цагтай сануулгыг дараа дахин шалгаарай.',true);
       else if(interactive||!pushInfo)info('Бүртгэлтэй · '+events.length+' цагтай сануулга',interactive);
@@ -569,7 +573,7 @@ globalThis.TemuulWorld=(()=>{
       await sub.unsubscribe();
       await server({action:'remove',endpoint:sub.endpoint}).catch(()=>{});
     }
-    put('sub',false);lastSync='';info('Энэ төхөөрөмжийн push унтарлаа.');
+    put('scheduled',[]);put('sub',false);lastSync='';info('Энэ төхөөрөмжийн push унтарлаа.');
   }
   return {init,account,page,notice,latest,earned,friends,compose,takePhoto,hasPhoto:()=>!!photo,
     hiddenPet:()=>!pref?.pet,hiddenStats:()=>!pref?.stats,scheduleCard,push,enable,disable,syncPush,subscribed,testPush,info,request:()=>ctx.requestNotifications()};

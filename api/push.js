@@ -90,8 +90,7 @@ async function tick(token,res,action){
     return res.status(200).json({ok:true});
   }catch(e){
     const reason=String(e.name||'Error').replace(/[^a-zA-Z]/g,'').slice(0,60);
-    const detail=reason==='ForbiddenError'?String(e.message).replace(/[^a-zA-Z ]/g,' ').split(/ +/).filter(w=>w.length<=16).join(' ').slice(0,160):undefined;
-    return res.status(503).json({stage,reason,detail,status:Number(e.statusCode)||0});
+    return res.status(503).json({stage,reason,status:Number(e.statusCode)||0});
   }
 }
 
@@ -218,7 +217,7 @@ export default async function handler(req,res){
     }
     await save(db);
     const world=['post','invite'].includes(b.kind);
-    const payload=test?{body:'Туршилтын мэдэгдэл ирлээ',tag:'test',url:'/#world'}:{
+    const payload=test?{body:'Туршилтын мэдэгдэл ирлээ',tag:'test',url:'/?world=inbox#world'}:{
       body:titles[b.kind],tag:'temuul-'+b.kind+'-'+b.id,call:b.kind==='call',url:world?'/?world='+(b.kind==='invite'?'arena':'social')+'&friend='+b.id+'#world':'/?call='+b.id+'#connections'};
     const sent=await Promise.all(devices.map(d=>deliver(d,payload)));
     if(devices.some(d=>d.expired)){
