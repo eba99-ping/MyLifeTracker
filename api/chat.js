@@ -58,11 +58,11 @@ export default async function handler(req, res) {
 
     const ai = new GoogleGenAI({
       apiKey,
-      httpOptions: {timeout: 12000},
+      httpOptions: {timeout: 14500, retryOptions: {attempts: 1}},
     });
 
     const request = {
-      model: process.env.GEMINI_MODEL || "gemini-3.6-flash",
+      model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
 
       contents,
 
@@ -96,8 +96,11 @@ export default async function handler(req, res) {
     for(let attempt=0;attempt<2;attempt++){
       try{response=await ai.models.generateContent(request);break;}
       catch(error){
-        if(attempt===0 && [502,503,504].includes(Number(error?.status||error?.code))){
-          await new Promise(resolve=>setTimeout(resolve,500));
+        const code=Number(error?.status||error?.code);
+        const timeout=['AbortError','TimeoutError'].includes(error?.name);
+        if(attempt===0 && (timeout||[404,500,502,503,504].includes(code))){
+          console.warn('AI retry',{status:timeout?504:code});
+          request.model=request.model==='gemini-3.5-flash-lite'?'gemini-3.6-flash':'gemini-3.5-flash-lite';
           continue;
         }
         throw error;
@@ -121,6 +124,7 @@ export default async function handler(req, res) {
   } catch (error) {
     const status=Number(error?.status||error?.code);
     console.error("AI request failed",{status:Number.isFinite(status)?status:500});
+    if(status===504||['AbortError','TimeoutError'].includes(error?.name))return res.status(504).json({error:'AI хариулах хугацаа хэтэрлээ. Дахин илгээх товчийг дараарай.'});
     if(status===429) return res.status(429).json({error:'AI-ийн ашиглалтын хязгаарт хүрлээ. Түр хүлээгээд дахин оролдоорой.'});
     return res.status(502).json({error:'AI түр хариу өгөхгүй байна. Дахин оролдоорой.'});
   }
