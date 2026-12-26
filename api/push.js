@@ -1,4 +1,4 @@
-import {get,put} from '@vercel/blob';
+import {get,put,head,BlobPreconditionFailedError} from '@vercel/blob';
 import {sendNotification} from 'web-push';
 import {createRemoteJWKSet,jwtVerify} from 'jose';
 import {createHash} from 'node:crypto';
@@ -23,14 +23,33 @@ function validSub(sub){
       /^[-_a-zA-Z0-9]{87}$/.test(sub.keys.p256dh)&&/^[-_a-zA-Z0-9]{22}$/.test(sub.keys.auth);
   }catch{return false;}
 }
-async function read(){
-  const blob=await get(registry,{access:'private',useCache:false});
+async function read(path=registry){
+  const blob=await get(path,{access:'private',useCache:false});
   if(!blob)return {list:[]};
   if(blob.statusCode!==200)throw Error();
   return {list:await new Response(blob.stream).json(),etag:blob.blob.etag};
 }
-async function save(db){
-  return put(registry,JSON.stringify(db.list),{access:'private',addRandomSuffix:false,...(db.etag?{ifMatch:db.etag}:{allowOverwrite:false})});
+async function save(db,path=registry){
+  return put(path,JSON.stringify(db.list),{access:'private',addRandomSuffix:false,...(db.etag?{ifMatch:db.etag}:{allowOverwrite:false})});
+}
+function errorCode(e){
+  if(e instanceof BlobPreconditionFailedError)return 'conflict';
+  const message=String(e.message||'');
+  if(/already exists/i.test(message))return 'exists';
+  if(/if-match|ifmatch|etag/i.test(message))return 'version';
+  return String(e.constructor?.name||e.name||'Error').replace(/[^a-zA-Z]/g,'').slice(0,48);
+}
+// Test conditional updates on an isolated, non-user record on each release.
+async function checkRegistry(sha){
+  const path='push-registry-probe.json';
+  const initial=await put(path,JSON.stringify([{step:1,sha}]),{access:'private',addRandomSuffix:false,allowOverwrite:true});
+  const db=await read(path);
+  if(db.list[0]?.sha!==sha)throw Error('probe read');
+  const meta=await head(path);
+  console.info('Registry probe versions',{present:!!db.etag,consistent:db.etag===meta.etag,putMatches:initial.etag===meta.etag,weak:db.etag?.startsWith('W/'),quoted:db.etag?.startsWith('"')});
+  db.list[0].step=2;
+  await save(db,path);
+  if((await read(path)).list[0]?.step!==2)throw Error('probe update');
 }
 async function auth(token){
   const res=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key='+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:token}),signal:AbortSignal.timeout(6000)});
@@ -84,12 +103,14 @@ async function tick(token,res,action){
     }
     await runDue(step=>{stage=step;});
     if(payload.event_name==='push'){
+      stage='registry-update';
+      await checkRegistry(payload.sha);
       stage='probe';
       await queue.send('temuul-reminders',{probe:payload.sha,at:Date.now()+5000},{delaySeconds:5,retentionSeconds:600,idempotencyKey:'probe-'+payload.sha});
     }
     return res.status(200).json({ok:true});
   }catch(e){
-    const reason=String(e.name||'Error').replace(/[^a-zA-Z]/g,'').slice(0,60);
+    const reason=errorCode(e);
     return res.status(503).json({stage,reason,status:Number(e.statusCode)||0});
   }
 }
@@ -294,6 +315,7 @@ export default async function handler(req,res){
   const token=req.headers.authorization?.match(/^Bearer ([\w.-]{40,8192})$/)?.[1];
   if(!token)return res.status(401).end();
   if(!process.env.TEMUUL_PUSH_KEYS||!process.env.BLOB_READ_WRITE_TOKEN)return res.status(503).end();
+  let stage='identity';
   try{
     const b=req.body||{};
     if(b.action==='tick'||b.action==='check')return await tick(token,res,b.action);
@@ -302,7 +324,9 @@ export default async function handler(req,res){
     if(!uid)return res.status(401).end();
     const who=b.action==='send'?await target(b,token,uid):uid;
     if(!who)return res.status(403).end();
+    stage='read';
     const db=await read(),now=Date.now(),owner=digest(who);
+    stage=b.action;
     const ok=()=>res.status(200).json({ok:true});
     if(b.action==='subscribe'){
       if(!validSub(b.sub)||!Array.isArray(b.events)||b.events.length>200||
@@ -359,5 +383,9 @@ export default async function handler(req,res){
     }
     if(test&&!sent.some(Boolean))return res.status(devices.some(d=>d.expired)?410:502).end();
     return ok();
-  }catch(e){console.error('Push operation failed',e.name);return res.status(e.name==='BlobPreconditionFailedError'?409:503).json({ok:false});}
+  }catch(e){
+    const code=errorCode(e);
+    console.error('Push operation failed',stage,code);
+    return res.status(code==='conflict'?409:503).json({ok:false,stage});
+  }
 }
