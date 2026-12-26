@@ -4,7 +4,7 @@ import {createRemoteJWKSet,jwtVerify} from 'jose';
 import {createHash} from 'node:crypto';
 
 import {Queue} from '@vercel/queue';
-const queue=new Queue();
+const queue=new Queue({region:'iad1',routing:'pin'});
 const github='https://token.actions.githubusercontent.com';
 const jwks=createRemoteJWKSet(new URL(github+'/.well-known/jwks'));
 const project='my-life-tracker-6c19b';
@@ -90,7 +90,8 @@ async function tick(token,res,action){
     return res.status(200).json({ok:true});
   }catch(e){
     const reason=String(e.name||'Error').replace(/[^a-zA-Z]/g,'').slice(0,60);
-    return res.status(503).json({stage,reason,status:Number(e.statusCode)||0});
+    const detail=reason==='ForbiddenError'?String(e.message).replace(/[^a-zA-Z ]/g,' ').split(/ +/).filter(w=>w.length<=16).join(' ').slice(0,160):undefined;
+    return res.status(503).json({stage,reason,detail,status:Number(e.statusCode)||0});
   }
 }
 
