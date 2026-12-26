@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.1.2 — Notification registration fix
+
+- Fix failed updates on larger push registries, retry concurrent updates once and verify a full-size conditional write on each push server release.
+
 ## v3.1.1 — Daily greetings
 
 - Push subscribers get rotating morning, afternoon and bedtime greetings at 08:00, 13:00 and 22:00 after device sync. Times follow the device time zone, with Mongolian and English copy.

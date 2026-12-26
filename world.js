@@ -482,12 +482,20 @@ globalThis.TemuulWorld=(()=>{
   }
 
 
-  async function server(body){
+  async function server(body,retry=true){
     const who=user;if(!who)throw Error();
     const token=await who.getIdToken();
     if(who!==user)throw Error();
     const res=await fetch('/api/push',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true,signal:AbortSignal.timeout(20000)});
-    if(!res.ok)throw Object.assign(Error('push '+res.status),{status:res.status});
+    if(!res.ok){
+      const detail=await res.json().catch(()=>null);
+      if(res.status===409&&retry&&detail?.retryable&&body.action!=='send'){
+        await new Promise(resolve=>setTimeout(resolve,200+Math.random()*300));
+        if(who!==user)throw Error();
+        return server(body,false);
+      }
+      throw Object.assign(Error('push '+res.status),{status:res.status,stage:detail?.stage,retryable:detail?.retryable});
+    }
     return res.json();
   }
   function push(kind,id,event){
@@ -502,7 +510,10 @@ globalThis.TemuulWorld=(()=>{
     scheduleTimer=setTimeout(()=>{scheduleTimer=null;enable(false);},400);
   }
   function pushError(e){
-    return ({400:'Төхөөрөмжийн бүртгэл буруу байна. Хөтчөө шинэчлээрэй.',401:'Дахин нэвтэрч мэдэгдлээ асаагаарай.',409:'Бүртгэл давхцлаа. Дахин оролдоорой.',410:'Бүртгэлийн хугацаа дууссан. Мэдэгдлээ дахин асаагаарай.',429:'30 секунд хүлээгээд дахин туршаарай.',502:'Хүргэлтийн үйлчилгээ мэдэгдлийг хүлээн авсангүй.',503:'Сервертэй холбогдож чадсангүй. Дахин оролдоорой.'})[e.status]||
+    if(e.retryable)return tr('Бүртгэл зэрэг шинэчлэгдлээ. Түр хүлээгээд дахин оролдоорой.','Concurrent update. Try again shortly.');
+    if(e.status===503&&e.stage==='subscribe')return tr('Мэдэгдлийн бүртгэлийг хадгалж чадсангүй. Дахин оролдоорой.','Could not save this device. Try again.');
+    if(e.status===503&&['test','later'].includes(e.stage))return tr('Туршилтын хүсэлтийг боловсруулж чадсангүй. Дахин оролдоорой.','Could not process the test. Try again.');
+    return ({400:'Төхөөрөмжийн бүртгэл буруу байна. Хөтчөө шинэчлээрэй.',401:'Дахин нэвтэрч мэдэгдлээ асаагаарай.',409:'Бүртгэл давхцлаа. Дахин оролдоорой.',410:'Бүртгэлийн хугацаа дууссан. Мэдэгдлээ дахин асаагаарай.',429:'30 секунд хүлээгээд дахин туршаарай.',502:'Хүргэлтийн үйлчилгээ мэдэгдлийг хүлээн авсангүй.',503:'Мэдэгдлийн үйлчилгээ түр саатлаа. Дахин оролдоорой.'})[e.status]||
       (e.name==='NotAllowedError'?'Утасны тохиргооноос мэдэгдлийг зөвшөөрөөрэй.':'Push бүртгэлээ шалгаад дахин оролдоорой.');
   }
   async function testPush(action='test'){

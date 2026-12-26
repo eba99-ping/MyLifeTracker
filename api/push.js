@@ -1,4 +1,4 @@
-import {get,put,head,BlobPreconditionFailedError} from '@vercel/blob';
+import {get,put,BlobPreconditionFailedError} from '@vercel/blob';
 import {sendNotification} from 'web-push';
 import {createRemoteJWKSet,jwtVerify} from 'jose';
 import {createHash} from 'node:crypto';
@@ -24,11 +24,16 @@ function validSub(sub){
   }catch{return false;}
 }
 async function read(path=registry){
-  const blob=await get(path,{access:'private',useCache:false});
+  // Compression turns strong entity tags into W/... tags that cannot be
+  // used for a conditional update. Read the exact bytes and tag together.
+  const blob=await get(path,{access:'private',useCache:false,headers:{'Accept-Encoding':'identity'}});
   if(!blob)return {list:[]};
   if(blob.statusCode!==200)throw Error();
   const etag=blob.blob.etag;
-  if(!etag||etag.startsWith('W/'))console.info('Registry version unavailable',{weak:!!etag,encoded:!!blob.headers?.get('content-encoding')});
+  if(!etag||etag.startsWith('W/')){
+    await blob.stream.cancel?.();
+    throw Error('Missing strong ETag');
+  }
   return {list:await new Response(blob.stream).json(),etag};
 }
 async function save(db,path=registry){
@@ -47,11 +52,7 @@ async function checkRegistry(sha){
   const initial=await put(path,JSON.stringify([{step:1,sha,events:Array.from({length:180},(_,i)=>[Date.now()+i*60000,0])}]),{access:'private',addRandomSuffix:false,allowOverwrite:true});
   const db=await read(path);
   if(db.list[0]?.sha!==sha)throw Error('probe read');
-  const meta=await head(path);
-  const normal=await get(path,{access:'private',useCache:false,headers:{'Accept-Encoding':'identity'}});
-  await normal.stream.cancel();
-  console.info('Identity encoding probe',{match:normal.blob.etag===meta.etag});
-  console.info('Registry probe versions',{present:!!db.etag,consistent:db.etag===meta.etag,putMatches:initial.etag===meta.etag,weak:db.etag?.startsWith('W/'),quoted:db.etag?.startsWith('"')});
+  if(db.etag!==initial.etag)throw Error('probe ETag mismatch');
   db.list[0].step=2;
   await save(db,path);
   if((await read(path)).list[0]?.step!==2)throw Error('probe update');
@@ -391,6 +392,6 @@ export default async function handler(req,res){
   }catch(e){
     const code=errorCode(e);
     console.error('Push operation failed',stage,code);
-    return res.status(code==='conflict'?409:503).json({ok:false,stage});
+    return res.status(code==='conflict'?409:503).json({ok:false,stage,retryable:code==='conflict'});
   }
 }

@@ -120,3 +120,36 @@ for(const lang of ['mn','en']){
 assert(pools[0].mn.some(text=>text.includes('дулаахан хувцаслаарай')));
 assert(!fs.readFileSync('world.js','utf8').includes('greetingCard'));
 console.log('PASS: automatic, setup-free greetings in both languages');
+
+// Emulate private storage's compressed response for a realistic schedule.
+// The storage adapter must never pass a weak tag or silently drop ifMatch.
+const blobs=new Map();
+let serial=0;
+ctx.put=async(path,body,opts)=>{
+  const old=blobs.get(path);
+  if(old&&opts.allowOverwrite!==true&&opts.ifMatch!==old.etag)throw new ctx.BlobPreconditionFailedError();
+  const record={body,etag:'"rev-'+(++serial)+'"'};
+  blobs.set(path,record);
+  return {etag:record.etag};
+};
+ctx.get=async(path,opts)=>{
+  const entry=blobs.get(path);
+  if(!entry)return null;
+  const compressed=entry.body.length>1024&&opts.headers?.['Accept-Encoding']!=='identity';
+  return {statusCode:200,stream:entry.body,blob:{etag:(compressed?'W/':'')+entry.etag}};
+};
+await ctx.checkRegistry('mock-release');
+assert.equal(blobs.has('devices-v1.json'),false);
+const large={...reg,events:Array.from({length:150},(_,i)=>[now+60000*(i+1),0]),greeting};
+assert.equal(await run(large),200);
+assert.equal(await run({action:'later',endpoint:sub.endpoint}),200);
+assert.equal(await run({action:'test',endpoint:sub.endpoint}),200);
+const stale=await ctx.read();
+assert.equal(await run({...large,events:large.events.slice(1)}),200);
+await assert.rejects(()=>ctx.save(stale),ctx.BlobPreconditionFailedError);
+assert.equal((await ctx.read()).list[0].events.length,149);
+const committed=serial;
+ctx.get=async()=>({statusCode:200,stream:'[]',blob:{etag:'W/"123"'}});
+await assert.rejects(()=>ctx.read(),/ETag/);
+assert.equal(serial,committed);
+console.log('PASS: full-size registry, immediate and delayed push, stale-write protection');
