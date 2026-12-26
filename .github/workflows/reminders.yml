@@ -1,0 +1,21 @@
+name: Check Temuul reminders
+on:
+  schedule:
+    - cron: '3-59/5 * * * *'
+  workflow_dispatch:
+permissions:
+  id-token: write
+concurrency: temuul-reminders
+jobs:
+  tick:
+    if: github.repository == 'eba99-ping/MyLifeTracker' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Deliver due reminders
+        shell: bash
+        run: |
+          set -euo pipefail
+          TOKEN=$(curl --fail --silent --show-error -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=temuul-push" | jq -er .value)
+          echo "::add-mask::$TOKEN"
+          curl --fail --silent --show-error --max-time 40 -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"action":"tick"}' https://temuul.vercel.app/api/push

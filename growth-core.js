@@ -5,7 +5,11 @@ globalThis.TemuulGrowth = (() => {
     {id:'beach',name:'🏖️ Далайн эрэг',price:40,color:'linear-gradient(145deg,#0369a1,#fde68a)'},
     {id:'moon',name:'🌙 Сарны өрөө',price:60,color:'linear-gradient(145deg,#172554,#a78bfa)'},
     {id:'toy',name:'🧸 Хамтрагч бамбарууш',price:35,prop:'🧸'},
-    {id:'plant',name:'🪴 Мини цэцэрлэг',price:20,prop:'🪴'}
+    {id:'plant',name:'🪴 Мини цэцэрлэг',price:20,prop:'🪴'},
+    {id:'sofa',name:'Зөөлөн буйдан',price:45,prop:'🛋️'},
+    {id:'lamp',name:'Шөнийн гэрэл',price:15,prop:'💡'},
+    {id:'bed',name:'Тухтай ор',price:50,prop:'🛏️'},
+    {id:'books',name:'Номын тавиур',price:30,prop:'📚'}
   ];
   const object = value => value && typeof value==='object' && !Array.isArray(value) ? value : {};
   function mergeEntries(a,b){
@@ -15,7 +19,7 @@ globalThis.TemuulGrowth = (() => {
     }
     return result;
   }
-  function reward(key){const rewards={task:5,'goal-step':8,goal:25,habit:3,assignment:5,focus:8};const kind=String(key).split(':')[0];return Object.hasOwn(rewards,kind)?rewards[kind]:0;}
+  function reward(key){const rewards={prize:5,task:5,'goal-step':8,goal:25,habit:3,assignment:5,focus:8};const kind=String(key).split(':')[0];return Object.hasOwn(rewards,kind)?rewards[kind]:0;}
   function economy(raw={}){return {earnings:object(raw?.earnings),purchases:object(raw?.purchases)};}
   function mergeEconomy(a,b){a=economy(a);b=economy(b);return {earnings:mergeEntries(a.earnings,b.earnings),purchases:mergeEntries(a.purchases,b.purchases)};}
   function wallet(raw){

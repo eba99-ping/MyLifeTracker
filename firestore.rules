@@ -80,6 +80,68 @@ service cloud.firestore {
             || (member(resource.data) && resource.data.status != 'closed' && request.resource.data.status == 'closed')))
       );
 
+      function inWorld() {
+        let room = get(/databases/$(database)/documents/connections/$(code)).data;
+        return member(room) && room.status == 'active';
+      }
+      match /worldCards/{uid} {
+        function validCard(d) {
+          return d.keys().hasOnly(['name','avatar','cover','pet','baby','frame','outfit','steps','level','room','medals','props'])
+            && validName(d.name) && d.avatar is string && d.avatar.size() <= 160000 && d.cover is string && d.cover.size() <= 220000
+            && d.frame is int && d.frame >= 0 && d.frame < 6 && d.outfit is string && d.outfit.size() <= 8
+            && d.props is list && d.props.size() <= 6 && d.props.hasOnly([0,1,2,3,4,5])
+            && d.room is string && d.room.size() <= 30 && d.steps is int && d.level is int && d.medals is int
+            && (d.pet == null || (d.pet is map && d.pet.keys().hasOnly(['name','shape','color','xp','accessory'])
+              && d.pet.xp is int && d.pet.xp >= 0 && d.pet.color is string && d.pet.shape is string && d.pet.accessory is string))
+            && (d.baby == null || (d.baby is map && d.baby.keys().hasOnly(['shape','color','xp']) && d.baby.xp == 0));
+        }
+        allow get: if inWorld();
+        allow create, update: if inWorld() && uid == request.auth.uid && validCard(request.resource.data);
+      }
+      match /presence/{uid} {
+        allow get: if inWorld();
+        allow create, update: if inWorld() && uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['online','at'])
+          && request.resource.data.online is bool && request.resource.data.at == request.time;
+      }
+      match /posts/{postId} {
+        function validPost(d) {
+          return d.keys().hasOnly(['kind','by','text','photo','parent','createdAt'])
+            && d.by == request.auth.uid && d.createdAt == request.time
+            && d.text is string && d.text.size() <= 400 && d.photo is string && d.photo.size() <= 220000
+            && (d.text.size() > 0 || d.photo.size() > 0)
+            && ((d.parent == '' && d.kind in ['post','story','challenge'])
+              || (d.kind in ['comment','react','check'] && d.photo == '' && d.parent.matches('^[a-zA-Z0-9]{20}$')
+                && get(/databases/$(database)/documents/connections/$(code)/posts/$(d.parent)).data.parent == ''));
+        }
+        allow get: if inWorld();
+        allow list: if inWorld() && request.query.limit <= 40;
+        allow create: if inWorld() && validPost(request.resource.data);
+        allow delete: if inWorld() && resource.data.by == request.auth.uid;
+      }
+      match /matches/{matchId} {
+        function invite(d) {
+          let room = get(/databases/$(database)/documents/connections/$(code)).data;
+          return d.keys().hasOnly(['host','guest','target','createdAt','status','moves','variant'])
+            && d.host == request.auth.uid && d.guest in room.members && d.guest != d.host
+            && d.variant in ['classic','avoid'] && d.target in [1,2] && d.createdAt == request.time && d.status == 'invite' && d.moves == '';
+        }
+        function validTurn(old,d) {
+          let diff = d.diff(old).affectedKeys();
+          return (diff.hasOnly(['status']) && ((old.status == 'invite' && old.guest == request.auth.uid && d.status == 'active')
+            || (old.status == 'active' && d.status == 'left' && old.moves.size() > 0)
+            || (old.status in ['active','invite'] && d.status == 'cancel' && old.moves.size() == 0)))
+            || (diff.hasOnly(['moves']) && old.status == 'active' && d.moves.size() <= 45
+             && d.moves.size() == old.moves.size() + 1 && d.moves.matches('^'+old.moves+'[0-8]$')
+             && request.auth.uid == (old.moves.size() % 2 == 0 ? old.host : old.guest));
+        }
+        allow get: if inWorld();
+        allow list: if inWorld() && request.query.limit <= 30;
+        allow create: if inWorld() && invite(request.resource.data);
+        allow update: if inWorld() && validTurn(resource.data,request.resource.data);
+      }
+
+
       match /messages/{messageId} {
         function connection() {
           return get(/databases/$(database)/documents/connections/$(code)).data;
@@ -159,7 +221,7 @@ service cloud.firestore {
           && data.avatar is string && data.avatar.size() <= 160000
           && (data.avatar == '' || data.avatar.matches('^data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}$')
             || data.avatar.matches('^https://lh3[.]googleusercontent[.]com/[^ ]+$'))
-          && validPet(data.pet);
+          && (data.pet == null || validPet(data.pet));
     }
     function validPet(pet) {
         return pet.keys().hasOnly(['name','shape','color','accessory','xp','level','current','needed'])

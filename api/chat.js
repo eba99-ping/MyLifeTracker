@@ -10,7 +10,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { message, tracker, history=[] } = req.body || {};
+    const { message, tracker, history=[], image } = req.body || {};
 
     if (typeof message !== "string" || !message.trim() || message.length > 4000) {
       return res.status(400).json({
@@ -40,6 +40,12 @@ export default async function handler(req, res) {
     if(contents.at(-1)?.role==='user')contents.at(-1).parts.push({text:currentText});
     else contents.push({role:'user',parts:[{text:currentText}]});
 
+    if(image!==undefined){
+      if(typeof image!=='string'||image.length>220000||image.length%4||!/^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(image)){
+        return res.status(400).json({error:'JPEG зураг сонгоорой.'});
+      }
+      contents.at(-1).parts.push({inlineData:{mimeType:'image/jpeg',data:image}});
+    }
     const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {

@@ -163,3 +163,11 @@
 - [ ] Test both light and dark themes.
 - [ ] Enable reduced motion and confirm pet animation is disabled.
 - [ ] Confirm pet controls work with keyboard focus and have accessible names.
+
+## 3.0.0
+- Run npm run check. Open Today at 320px and desktop widths. Check light and dark modes, cached shell, task completion and an egg after reload.
+- With two consenting test accounts, accept a friend request, change cover and Pet visibility, post a photo, react, comment and finish a challenge. Confirm access stops when friendship ends.
+- Invite and accept each game mode. Verify turns, draws, wins and a multi-round cup. Repeat a season claim and verify the wallet counts it once.
+- Ask AI about a nonpersonal lesson photo. Test /task tomorrow 13:00 Read and cancel the draft.
+- On the installed iPhone app sign in, enable push via the bell, use Test, then close the app and verify a message, call and scheduled class. Check scheduled workflow runs. Confirm unsubscribe and logout stop delivery.
+- Production uses Web Push via /api/push, a private Vercel Blob store and production-only TEMUUL_PUSH_KEYS. The public key must match world.js. The GitHub workflow authenticates using OIDC. It polls on a five-minute schedule and may be delayed. The client refreshes up to 200 reminders over a rolling 14-day window. No Firebase Functions deployment is needed.

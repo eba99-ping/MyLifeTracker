@@ -276,3 +276,11 @@
 - Added pet data to Backup & Restore and AI Coach context.
 - Added mobile-first, reduced-motion-safe animation and complete light/dark theme styling.
 - Preserved Firebase Auth, Planner, Goals, Journal, Money, PWA and the existing `/api/chat` backend.
+
+## 3.0.0 · Миний ертөнц
+
+- Today, Tools, Pet, Chat and Games link to the world hub. Life Map tracks task receipts across 16 locations.
+- Friend pairs have shared posts, photos, comments, reactions, challenges and 24-hour story visibility. Profiles support covers, frames, trophies, opt-in presence and sharing controls.
+- Added four egg companions, four furniture items and monthly 50-tier rewards with daily and weekly goals. Existing XP and purchase records remain in place.
+- Added turn-based three-in-a-row, reverse mode, cup series, invitations and head-to-head results.
+- AI accepts compressed lesson photos and opens a task draft with /task. The inbox tracks unread events. Production Web Push uses private device subscriptions and signed reminder checks.

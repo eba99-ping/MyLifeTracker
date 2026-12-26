@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import '../world-core.js';
+import '../growth-core.js';
+const C=globalThis.WorldCore;
+const game={host:'a',guest:'b',target:1,status:'active',moves:'03142'};
+assert.equal(C.replay(game).x,1);
+assert.equal(C.replay({...game,variant:'avoid'}).o,1);
+assert.equal(C.replay({...game,target:2}).state,'round');
+const cup=C.replay({...game,target:2,moves:'031420314203142'});
+assert.equal(cup.state,'done');
+assert.equal(cup.x,2);
+assert.throws(()=>C.replay({...game,moves:'00'}));
+assert.throws(()=>C.play(C.replay({...game,moves:''}),'b',1));
+assert.equal(C.replay({...game,moves:'012436578'}).state,'done');
+assert.equal(C.result('XOXXOOOXX'),'=');
+const day=d=>new Date(d).toISOString().slice(0,10);
+const offset=(d,n)=>day(Date.parse(d)+n*86400000);
+const at=Date.parse('2026-12-31');
+const e={'task:1':{at},'habit:1':{at},'prize:1':{at}};
+const a=C.score({earnings:e},day(at),day,offset);
+assert.equal(a.steps,1);assert.equal(a.level,1);assert.equal(a.daily,2);
+assert.equal(C.score({earnings:e},'2027-01-01',day,offset).level,0);
+assert.equal(C.score({earnings:e},'2027-01-01',day,offset).weekly,2);
+assert.equal(C.score({earnings:Object.fromEntries(Array.from({length:124},(_,n)=>['task:'+n,{at}]))},day(at),day,offset).level,50);
+assert.equal(TemuulGrowth.wallet(TemuulGrowth.mergeEconomy({earnings:e},{earnings:e})).coins,13);
+assert.deepEqual(C.draft('/task маргааш 13:00 Ном унших'),{title:'Ном унших',time:'13:00',tomorrow:true});
+assert.equal(C.draft('hi'),null);
+const html=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
+for(const f of ['world-core.js','world.js','world.css']){
+  assert(html.includes(f+'?v=3.0.0'));assert(sw.includes(f+'?v=3.0.0'));
+}
+console.log('PASS: multiplayer turns, variants, cup, calendar rollover, unlocks, coin deduplication, coach drafts and offline assets');

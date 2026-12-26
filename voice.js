@@ -222,6 +222,7 @@ globalThis.TemuulVoice = (() => {
     const offer = await gather(peer,await peer.createOffer());
     if(room !== session) return;
     await session.sdk.setDoc(session.ref,{caller:session.uid,offer,nonce,state:'ringing',startedAt:session.sdk.serverTimestamp()});
+    globalThis.TemuulWorld?.push('call',session.id,nonce);
   });
   byId('voiceAnswer').onclick = () => act(async session => {
     const call = session.call;
@@ -299,6 +300,7 @@ globalThis.TemuulVoice = (() => {
     byId('incomingCall').hidden = !incoming;
     if(!incoming) return;
     const [id,call] = incoming;
+    globalThis.TemuulWorld?.notice('call-'+call.nonce,'Дуудлага ирлээ','connections',id);
     byId('incomingOpen').onclick = () => session.open(id);
     session.expiry = setTimeout(() => showIncoming(session),Math.max(0,call.startedAt.toMillis()+120000-Date.now())+50);
     if(document.hidden && globalThis.Notification?.permission === 'granted' && !session.notified.has(call.nonce)){
@@ -322,9 +324,10 @@ globalThis.TemuulVoice = (() => {
       const documentSnap=snapshot.docs[0];
       const previous=seen;
       seen=documentSnap?.id;
-      if(!initialized){initialized=true;return;}
+      if(!initialized){initialized=true;globalThis.TemuulWorld?.latest(id,seen,documentSnap?.data());return;}
       if(!seen||seen===previous||documentSnap.data().sender===session.uid)return;
       if(room?.id===id&&!document.hidden)return;
+      globalThis.TemuulWorld?.notice('msg-'+seen,'Шинэ зурвас','connections',id);
       const notice=byId('chatMessageNotice');
       notice.hidden=false;
       byId('chatMessageOpen').onclick=()=>{
@@ -358,6 +361,7 @@ globalThis.TemuulVoice = (() => {
     const query = sdk.query(sdk.collection(sdk.db,'connections'),sdk.where('members','array-contains',user.uid));
     session.stop = sdk.onSnapshot(query,snapshot => {
       if(inbox !== session) return;
+      globalThis.TemuulWorld?.friends(snapshot.docs);
       const ids = new Set(snapshot.docs.filter(doc => doc.data().status === 'active').map(doc => doc.id));
       session.subscriptions.forEach((stop,id) => {
         if(ids.has(id)) return;
@@ -393,6 +397,7 @@ globalThis.TemuulVoice = (() => {
     let permission;
     try{permission=await globalThis.Notification?.requestPermission();}
     catch{permission='unavailable';}
+    if(permission==='granted')globalThis.TemuulWorld?.enable();
     const text=permission==='granted'?'🔔 Мэдэгдэл асаалттай':permission==='denied'?'Мэдэгдлийн зөвшөөрлөө шалгаарай':'Энэ хөтөч системийн мэдэгдэл дэмжихгүй байна';
     button.textContent=globalThis.TemuulLocale?.t(text)||text;
   };

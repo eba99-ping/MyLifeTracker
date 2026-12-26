@@ -87,9 +87,10 @@ globalThis.TemuulConnections = (() => {
       const pet={...data.pet,name:label(data.pet.name,'Nomi'),xp:bounded(data.pet.xp,0,100000000),
         level:bounded(data.pet.level,1,200000),needed:bounded(data.pet.needed,1,10000)};
       pet.current=bounded(data.pet.current,0,pet.needed);
+      if(globalThis.TemuulWorld?.hiddenStats())Object.assign(pet,{xp:0,level:1,current:0,needed:1});
       if(!current.handle){
         const ids=[...(changes.length?current.threads:current.missing)];
-        const card={handle:'',name:label(data.name,'Тэмүүлийн гишүүн'),avatar:safeAvatar(data.avatar),pet};
+        const card={handle:'',name:label(data.name,'Тэмүүлийн гишүүн'),avatar:safeAvatar(data.avatar),pet:data.hiddenPet?null:pet};
         await Promise.all(ids.map(async id=>{
           if(publisher!==current||!current.threads.has(id))return;
           await api.setDoc(api.doc(api.db,'connections',id,'friendCards',uid),card);
@@ -103,7 +104,7 @@ globalThis.TemuulConnections = (() => {
         patch.name=label(data.name,'@'+current.handle);
         patch.avatar=safeAvatar(data.avatar);
       }
-      if(!current.exists||changes.includes('initial')||changes.includes('pet'))patch.pet=pet;
+      if(!current.exists||changes.includes('initial')||changes.includes('pet'))patch.pet=data.hiddenPet?null:pet;
       await api.setDoc(api.doc(api.db,'chatProfiles',uid),patch,{merge:true});
       current.exists=true;
       schedulePublish(current);
@@ -155,6 +156,7 @@ globalThis.TemuulConnections = (() => {
     progress.max=needed;progress.value=current;
     progress.setAttribute('aria-label','Pet XP');
     copy.append(element('strong',label(pet.name,'Pet')),element('small',`Level ${level} · ${current} / ${needed} XP`),progress);
+    if(needed===1)copy.replaceChildren(element('strong',label(pet.name,'Pet')));
     panel.append(art,copy);card.append(panel);
   }
 
@@ -565,6 +567,7 @@ globalThis.TemuulConnections = (() => {
             if(!stillCurrent())return;
             const id=Array.from(new Uint8Array(hash).slice(0,16),byte=>byte.toString(16).padStart(2,'0')).join('');
             await sdk.setDoc(connection(id),{members:[target,user.uid],names:['@'+value,'@'+handle],targetHandle:value,status:'pending',createdAt:sdk.serverTimestamp()});
+            if(stillCurrent())globalThis.TemuulWorld?.push('request',id,id);
             if(stillCurrent()){results.replaceChildren();select(id);feedback('Найзын хүсэлт илгээлээ.','Friend request sent.');}
           });
         };
@@ -665,9 +668,11 @@ globalThis.TemuulConnections = (() => {
         const messages=sdk.collection(connection(id),'messages');
         const batch=sdk.writeBatch(sdk.db);
         const envelope={sender:user.uid,createdAt:sdk.serverTimestamp()};
-        if(media)batch.set(sdk.doc(messages),{...envelope,...media});
-        if(text)batch.set(sdk.doc(messages),{...envelope,text});
+        const last=sdk.doc(messages);
+        if(media)batch.set(text?sdk.doc(messages):last,{...envelope,...media});
+        if(text)batch.set(last,{...envelope,text});
         await batch.commit();
+        if(current())globalThis.TemuulWorld?.push('message',id,last.id);
         if(current()&&selected===id){
           if(attachment===media)clearAttachment();
           if(input.value===draft)input.value='';
@@ -682,5 +687,5 @@ globalThis.TemuulConnections = (() => {
     renderThread();
     find('connectionPeer').focus();
   }
-  return {init,update,select,account,publish};
+  return {init,update,select,account,publish,imagePayload};
 })();

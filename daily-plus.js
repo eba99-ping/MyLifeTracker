@@ -33,7 +33,7 @@ globalThis.TemuulDailyPlus=(()=>{
     return candidates.sort((a,b)=>Number(b.ongoing)-Number(a.ongoing)||a.startAt-b.startAt||String(a.id).localeCompare(String(b.id)))[0]||null;
   }
   function roomLayout(pet,owned){
-    return ['toy','plant'].filter(id=>owned.includes(id)).map(id=>{
+    return ['toy','plant','sofa','lamp','bed','books'].filter(id=>owned.includes(id)).map(id=>{
       const raw=pet.roomLayout?.[id];return {id,enabled:raw?raw.enabled!==false:pet.roomProp===id,slot:['left','center','right'].includes(raw?.slot)?raw.slot:id==='toy'?'right':'left'};
     });
   }
