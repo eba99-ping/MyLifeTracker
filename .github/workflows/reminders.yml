@@ -1,7 +1,10 @@
 name: Check Temuul reminders
 on:
+  push:
+    branches: [main]
+    paths: ['api/push.js', 'api/reminders.js', '.github/workflows/reminders.yml']
   schedule:
-    - cron: '3-59/5 * * * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
 permissions:
   id-token: write
@@ -10,12 +13,22 @@ jobs:
   tick:
     if: github.repository == 'eba99-ping/MyLifeTracker' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 4
     steps:
+      - name: Wait for the production release
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for i in {1..20}; do
+            if curl --fail --silent "https://temuul.vercel.app/api/push?health=1" | jq -e --arg sha "$GITHUB_SHA" '.sha == $sha' >/dev/null; then exit 0; fi
+            sleep 6
+          done
+          exit 1
       - name: Deliver due reminders
         shell: bash
         run: |
           set -euo pipefail
           TOKEN=$(curl --fail --silent --show-error -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=temuul-push" | jq -er .value)
           echo "::add-mask::$TOKEN"
-          curl --fail --silent --show-error --max-time 40 -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"action":"tick"}' https://temuul.vercel.app/api/push
+          curl --fail --silent --show-error --max-time 40 --retry 1 -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"action":"tick"}' https://temuul.vercel.app/api/push

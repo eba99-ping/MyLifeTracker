@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.0.1 — Scheduled Web Push
+
+- Schedule task and class notifications with a server queue and hourly recovery.
+- Check delivery on the selected device immediately or after a 20-second delay.
+- Show device registration, blocked permissions and installation guidance in the inbox.
+
 ## v2.15.0 — Daily companion upgrade
 
 - Added a header quick-add sheet for tasks, assignments, Journal and classes without duplicating data or changing the bottom navigation.

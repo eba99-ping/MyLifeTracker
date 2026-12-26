@@ -285,11 +285,29 @@ globalThis.TemuulWorld=(()=>{
       }else tx.update(path,{status:key==='accept'?'active':key==='leave'?'left':'cancel'});
     });
   }
+  const subscribed=()=>Boolean(user&&get('sub',false)&&globalThis.Notification?.permission==='granted');
+  let pushInfo='',sending=false,lastSync='',scheduleTimer,retryTimer,attempts=0;
+  function info(text,flash=false){
+    pushInfo=text;
+    if(flash)ctx.toast(text);
+    if(open&&tab==='inbox')render();
+    ctx.refreshPush?.();
+  }
   function inbox(){
-    const permission=globalThis.Notification?.permission;
-    return `<div class="w-columns social">${box(tr('Тохиргоо','Settings'),`<p>${permission==='granted'?'Системийн мэдэгдэл асаалттай.':'Хонхны тоо уншаагүй мэдэгдлийг заана.'}</p>
-      <p>${get('sub',false)?'Энэ төхөөрөмж push-д бүртгэлтэй.':'Хаалттай үеийн мэдэгдэлд нэвтэрч, төхөөрөмжөө бүртгээрэй.'}</p>${btn('enable','Мэдэгдэл асаах','','primary')}${get('sub',false)?btn('disable','Push унтраах')+btn('test','Турших'):''}
-      <p>iPhone дээр Safari → Share → Add to Home Screen. Суулгасан апп дотроос зөвшөөрнө. Хуваарьт сануулга хоцорч болно.</p>`)}
+    const permission=globalThis.Notification?.permission,ready=subscribed();
+    const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    const install=ios&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches;
+    const blocked=permission==='denied';
+    const help=install?'Safari → Share → Add to Home Screen. Нүүр дэлгэц дээрх Тэмүүлээс нээгээрэй.':
+      blocked?(ios?'Settings → Notifications → Тэмүүл → Allow Notifications.':'Хөтчийн тохиргоонд энэ сайтын мэдэгдлийг зөвшөөрөөрэй.'):
+      !user?'Апп хаалттай үед мэдэгдэл авахын тулд Google эсвэл имэйлээр нэвтэрнэ үү.':
+      !permission?'Энэ хөтөч push мэдэгдэл дэмжихгүй байна.':
+      ready?'20 секундын туршилтыг сонгоод аппыг хааж, дэлгэцээ түгжээрэй.':'Зөвшөөрөл асуухад Allow дарна уу.';
+    const actions=ready?btn('later','20 секундын дараа турших','','primary')+btn('test','Одоо турших')+btn('disable','Push унтраах'):
+      !user?btn('edit','Нэвтрэх →','','primary'):install||blocked||!permission?'':btn('enable','Мэдэгдэл асаах','','primary');
+    return `<div class="w-columns social">${box(tr('Энэ төхөөрөмж','This device'),`<strong class="w-push-state">${ready?'● Push бүртгэлтэй':'○ Push идэвхгүй'}</strong>
+      <p>${help}</p><div class="w-flex">${actions}</div><p role="status" id="pushInfo">${esc(pushInfo)}</p>
+      <small>Чат, дуудлага, найзын хүсэлт, ажлын болон хичээлийн сануулга. Утас интернеттэй үед хүлээн авна.</small>`)}
       ${box('Мэдэгдэл · '+notes.filter(n=>!n.read).length,btn('read','Бүгдийг уншсан')+notes.map((n,i)=>btn('note',`<span>${n.read?'':'● '}${esc(n.title)}</span><small>${fmt(n.at)}</small>`,i,'peer '+(n.read?'':'selected'))).join('')+(!notes.length?'<p>Шинэ мэдэгдэл алга.</p>':''))}</div>`;
   }
   function render(){
@@ -368,7 +386,7 @@ globalThis.TemuulWorld=(()=>{
       case 'invite':case 'accept':case 'cancel':case 'move':await match(key,v);break;
       case 'enable':await ctx.requestNotifications();break;
       case 'disable':await disable();break;
-      case 'test':await server({action:'test'});ctx.toast('Туршилтыг илгээлээ');break;
+      case 'test':case 'later':await testPush(key);break;
       case 'read':notes.forEach(x=>x.read=true);saveNotes();break;
       case 'note':{
         const item=notes[n];if(!item)return;item.read=true;saveNotes();
@@ -420,6 +438,7 @@ globalThis.TemuulWorld=(()=>{
     const next=ctx.identity();
     if(scope===next.scope&&user===next.user&&pref)return;
     stops.forEach(fn=>fn());stops.clear();friendsById.clear();streams.clear();postStop?.();postStop=null;
+    clearTimeout(scheduleTimer);clearTimeout(retryTimer);pushInfo=lastSync='';attempts=0;
     ({fb,user,scope}=next);scope=scope||'device';selected=draftPost=draftPhoto=lastCard=gameError='';firstLoad=true;photoVersion++;takePhoto();
     pref={online:false,pet:true,stats:true,frame:0,cover:'',outfit:'',baby:null,...get('settings',{})};
     loadSettings();notes=get('inbox',[]);saveNotes();render();
@@ -450,61 +469,108 @@ globalThis.TemuulWorld=(()=>{
     by('aiClearPhoto').onclick=takePhoto;
     by('aiTask').onclick=()=>{const input=by('aiInput');input.value='/task '+input.value.replace(/^\/task\s*/,'');input.placeholder='/task маргааш 08:30 Ном унших';input.focus();};
     document.addEventListener('temuul:language',render);
-    document.addEventListener('visibilitychange',presence);
+    document.addEventListener('visibilitychange',()=>{
+      presence();
+      if(document.hidden&&scheduleTimer){clearTimeout(scheduleTimer);scheduleTimer=null;enable(false);}
+      else if(!document.hidden&&open&&tab==='inbox')render();
+    });
+    navigator.serviceWorker?.addEventListener('message',e=>{
+      if(e.data?.type==='PUSH_SHOWN'&&e.data.tag==='test')info('✓ Энэ төхөөрөмж туршилтын мэдэгдлийг хүлээн авлаа.');
+    });
     setInterval(()=>{if(!document.hidden){presence();if(open&&tab==='social')render();}},120000);
     window.addEventListener('online',()=>{scheduleCard(true);syncPush();});
   }
 
 
-  let lastSync='',scheduleTimer;
   async function server(body){
     const who=user;if(!who)throw Error();
     const token=await who.getIdToken();
     if(who!==user)throw Error();
-    const res=await fetch('/api/push',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
-    if(!res.ok)throw Error('push '+res.status);
+    const res=await fetch('/api/push',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true,signal:AbortSignal.timeout(20000)});
+    if(!res.ok)throw Object.assign(Error('push '+res.status),{status:res.status});
     return res.json();
   }
   function push(kind,id,event){
-    if(user)server({action:'send',kind,id,event}).catch(()=>{});
+    const who=user;
+    if(who)server({action:'send',kind,id,event}).catch(e=>{
+      if(!e.status||[409,503].includes(e.status))setTimeout(()=>{if(user===who)server({action:'send',kind,id,event}).catch(()=>{});},1200);
+    });
   }
   function syncPush(){
-    clearTimeout(scheduleTimer);
+    clearTimeout(scheduleTimer);scheduleTimer=null;
     if(!user||!get('sub',false)||!navigator.onLine||!ctx.synced())return;
-    scheduleTimer=setTimeout(()=>enable(false),1600);
+    scheduleTimer=setTimeout(()=>{scheduleTimer=null;enable(false);},400);
+  }
+  function pushError(e){
+    return ({400:'Төхөөрөмжийн бүртгэл буруу байна. Хөтчөө шинэчлээрэй.',401:'Дахин нэвтэрч мэдэгдлээ асаагаарай.',409:'Бүртгэл давхцлаа. Дахин оролдоорой.',410:'Бүртгэлийн хугацаа дууссан. Мэдэгдлээ дахин асаагаарай.',429:'30 секунд хүлээгээд дахин туршаарай.',502:'Хүргэлтийн үйлчилгээ мэдэгдлийг хүлээн авсангүй.',503:'Сервертэй холбогдож чадсангүй. Дахин оролдоорой.'})[e.status]||
+      (e.name==='NotAllowedError'?'Утасны тохиргооноос мэдэгдлийг зөвшөөрөөрэй.':'Push бүртгэлээ шалгаад дахин оролдоорой.');
+  }
+  async function testPush(action='test'){
+    const tag=scope;
+    if(!subscribed())return ctx.requestNotifications();
+    try{
+      const sub=await (await navigator.serviceWorker.getRegistration())?.pushManager?.getSubscription();
+      if(!sub)throw {status:410};
+      info('Серверт хүсэлт илгээж байна…');
+      await server({action,endpoint:sub.endpoint});
+      if(tag!==scope||pushInfo.startsWith('✓'))return;
+      info(action==='later'?'20 секундын дараа илгээнэ. Одоо аппыг хаагаарай.':'Мэдэгдлийг хүргэлтийн үйлчилгээ хүлээн авлаа.',true);
+    }catch(e){
+      if(tag!==scope)return;
+      if(e.status===410){put('sub',false);lastSync='';}
+      info(pushError(e),true);
+    }
   }
   async function enable(interactive=true){
-    if(!user){if(interactive)ctx.toast('Push авахын тулд Google эсвэл имэйлээр нэвтэрнэ үү.');return;}
-    if(!('PushManager'in window)||!navigator.serviceWorker||globalThis.Notification?.permission!=='granted'){if(interactive)ctx.toast('Push дэмжихгүй байна. Суулгасан апп дотроос оролдоорой.');return;}
+    if(!user){if(interactive)info('Апп хаалттай үед мэдэгдэл авахын тулд эхлээд нэвтэрнэ үү.',true);return;}
+    if(!navigator.serviceWorker||globalThis.Notification?.permission!=='granted'){
+      if(interactive)info('Суулгасан апп дотроос мэдэгдлээ зөвшөөрөөрэй.',true);return;
+    }
+    if(sending){if(!interactive)syncPush();return;}
+    sending=true;
     const tag=scope;
     try{
+      if(interactive)info('Энэ төхөөрөмжийг бүртгэж байна…');
       const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(reject,6500))]),key='BJdXGbPsKsFB2dCftmvk0GTm9LJf7ncZXnXLsDs5xCWEIhLDPdv-wJ7MCqOsSZguADxmedwApuG8y967QuZGIMo';
       let sub=await reg.pushManager.getSubscription();
-      if(sub&&sub.options.applicationServerKey){
+      if(sub&&sub.options?.applicationServerKey){
         const old=btoa(String.fromCharCode(...new Uint8Array(sub.options.applicationServerKey))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
-        if(old!==key){if(!interactive)return;await sub.unsubscribe();sub=null;}
+        if(old!==key){
+          if(!interactive){put('sub',false);info('Мэдэгдлээ дахин асаагаарай.');return;}
+          await sub.unsubscribe();sub=null;
+        }
       }
-      if(!sub&&!interactive){put('sub',false);return;}
-      sub=sub||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+      if(!sub&&!interactive){put('sub',false);info('Мэдэгдлээ дахин асаагаарай.');return;}
+      const bytes=Uint8Array.from(atob(key.replaceAll('-','+').replaceAll('_','/')+'='),x=>x.charCodeAt(0));
+      sub=sub||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes});
       if(tag!==scope)return;
-      const events=ctx.data().events.filter(e=>e.at>Date.now()).slice(0,200).map(e=>[e.at.getTime(),e.kind==='class'?1:0]);
-      const state=JSON.stringify([tag,events]);
-      if(!interactive&&lastSync===state)return;
-      await server({action:'subscribe',sub:sub.toJSON(),events});
+      const events=ctx.data().events.filter(e=>e.at>Date.now()&&e.at-Date.now()<16*86400000).slice(0,200).map(e=>[e.at.getTime(),e.kind==='class'?1:0]);
+      const state=JSON.stringify([tag,sub.endpoint,events]);
+      if(!interactive&&(lastSync===state||!get('sub',false)))return;
+      const result=await server({action:'subscribe',sub:sub.toJSON(),events});
       if(tag!==scope)return;
-      put('sub',true);lastSync=state;if(interactive)ctx.toast('Push бүртгэл амжилттай');if(open&&tab==='inbox')render();
-    }catch{if(interactive)ctx.toast('Push бүртгэгдсэнгүй. Суулгасан апп дотроос дахин оролдоорой.');}
+      put('sub',true);lastSync=result.queued===false?'':state;attempts=0;clearTimeout(retryTimer);
+      if(result.queued===false)info('Чат бүртгэгдлээ. Цагтай сануулгыг дараа дахин шалгаарай.',true);
+      else if(interactive||!pushInfo)info('Бүртгэлтэй · '+events.length+' цагтай сануулга',interactive);
+    }catch(e){
+      if(tag!==scope)return;
+      info(pushError(e),interactive);
+      if(!interactive&&attempts++<3&&get('sub',false)){
+        clearTimeout(retryTimer);retryTimer=setTimeout(syncPush,10000*attempts);
+      }
+    }finally{sending=false;}
   }
   async function disable(){
     if(!get('sub',false))return;
+    clearTimeout(retryTimer);
     clearTimeout(scheduleTimer);
     const reg=await navigator.serviceWorker.getRegistration(),sub=await reg?.pushManager?.getSubscription();
     if(sub){
       await sub.unsubscribe();
       await server({action:'remove',endpoint:sub.endpoint}).catch(()=>{});
     }
-    put('sub',false);lastSync='';render();
+    put('sub',false);lastSync='';info('Энэ төхөөрөмжийн push унтарлаа.');
   }
   return {init,account,page,notice,latest,earned,friends,compose,takePhoto,hasPhoto:()=>!!photo,
-    hiddenPet:()=>!pref?.pet,hiddenStats:()=>!pref?.stats,scheduleCard,push,enable,disable,syncPush,subscribed:()=>!!get('sub',false)};
+    hiddenPet:()=>!pref?.pet,hiddenStats:()=>!pref?.stats,scheduleCard,push,enable,disable,syncPush,subscribed,testPush,info,request:()=>ctx.requestNotifications()};
 })();

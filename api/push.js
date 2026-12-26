@@ -3,6 +3,8 @@ import {sendNotification} from 'web-push';
 import {createRemoteJWKSet,jwtVerify} from 'jose';
 import {createHash} from 'node:crypto';
 
+import {Queue} from '@vercel/queue';
+const queue=new Queue();
 const github='https://token.actions.githubusercontent.com';
 const jwks=createRemoteJWKSet(new URL(github+'/.well-known/jwks'));
 const project='my-life-tracker-6c19b';
@@ -14,9 +16,10 @@ const validEvent=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{12,48}$/.test(x);
 const titles={request:'Найзын хүсэлт ирлээ',message:'Шинэ зурвас ирлээ',call:'Дуудлага ирлээ',invite:'Тоглолтын урилга',post:'Найзын шинэ нийтлэл эсвэл сэтгэгдэл'};
 function validSub(sub){
   try{
+    if(typeof sub?.endpoint!=='string'||typeof sub?.keys?.p256dh!=='string'||typeof sub?.keys?.auth!=='string')return false;
     const u=new URL(sub.endpoint);
     return u.protocol==='https:'&&!u.port&&!u.username&&!u.password&&!u.hash&&sub.endpoint.length<2000&&
-      ['fcm.googleapis.com','updates.push.services.mozilla.com','web.push.apple.com','push.services.mozilla.com'].includes(u.hostname)&&
+      (/^(?:[a-z0-9-]+\.)+push\.apple\.com$/.test(u.hostname)||['fcm.googleapis.com','updates.push.services.mozilla.com','push.services.mozilla.com'].includes(u.hostname))&&
       /^[-_a-zA-Z0-9]{87}$/.test(sub.keys.p256dh)&&/^[-_a-zA-Z0-9]{22}$/.test(sub.keys.auth);
   }catch{return false;}
 }
@@ -60,6 +63,7 @@ async function deliver(device,payload){
     await sendNotification(device.sub,JSON.stringify(payload),{vapidDetails:{subject:'https://temuul.vercel.app/contact',...keys},TTL:payload.call?60:900,urgency:'high',timeout:6500});
     return true;
   }catch(e){
+    console.warn('Web Push rejected',Number(e.statusCode)||0);
     if([404,410].includes(e.statusCode))device.expired=true;
     return false;
   }
@@ -69,23 +73,78 @@ async function tick(token,res){
   try{
     ({payload}=await jwtVerify(token,jwks,{issuer:github,audience:'temuul-push',algorithms:['RS256']}));
   }catch{return res.status(401).end();}
-  if(payload.workflow_ref!=='eba99-ping/MyLifeTracker/.github/workflows/reminders.yml@refs/heads/main'||!['schedule','workflow_dispatch'].includes(payload.event_name))return res.status(403).end();
-  const db=await read(),now=Date.now(),jobs=[];
-  for(const d of db.list){
-    const due=d.events.filter(([at])=>at<=now&&at>now-3600000);
-    if(!due.length)continue;
-    d.events=d.events.filter(([at])=>at>now);
-    const study=due.at(-1)[1];
-    jobs.push([d,{tag:'reminder-'+due.at(-1)[0],url:study?'/#study':'/#today',body:study?'Хичээлийн сануулга':'Ажлын сануулга'}]);
-  }
-  if(jobs.length){
-    await save(db);
-    await Promise.all(jobs.map(([d,p])=>deliver(d,p)));
-  }
+  if(payload.workflow_ref!=='eba99-ping/MyLifeTracker/.github/workflows/reminders.yml@refs/heads/main'||!['schedule','workflow_dispatch','push'].includes(payload.event_name))return res.status(403).end();
+  if(payload.event_name==='push'&&payload.sha!==process.env.VERCEL_GIT_COMMIT_SHA)return res.status(403).end();
+  await runDue();
+  if(payload.event_name==='push')await wake(Date.now()+5000);
   return res.status(200).json({ok:true});
+}
+
+// Keep only a wake-up time in the queue. Cancellations, logout and moved
+// reminders take effect in the registry even after a wake-up is enqueued.
+async function wake(at,now=Date.now()){
+  if(!Number.isFinite(at))return;
+  const due=Math.max(now+1000,Math.min(at,now+6*86400000));
+  const delaySeconds=Math.max(1,Math.ceil((due-now)/1000));
+  await queue.send('temuul-reminders',{at:due},{
+    delaySeconds,retentionSeconds:delaySeconds+3600,
+    idempotencyKey:'at-'+due
+  });
+}
+function nextTime(list){
+  let next=Infinity;
+  for(const d of list){
+    if(d.testAt)next=Math.min(next,d.testAt);
+    for(const [at] of d.events)next=Math.min(next,at);
+  }
+  return next;
+}
+export async function runDue(){
+  const db=await read(),now=Date.now(),jobs=[];
+  let changed=false;
+  for(const d of db.list){
+    const ready=d.events.filter(([at])=>at<=now);
+    const test=d.testAt&&d.testAt<=now;
+    if(!ready.length&&!test)continue;
+    changed=true;
+    d.events=d.events.filter(([at])=>at>now);
+    if(test){
+      if(d.testAt>now-180000)jobs.push([d,{tag:'test',url:'/?world=inbox#world',body:'Туршилтын мэдэгдэл ирлээ ✓'},[d.testAt,2]]);
+      delete d.testAt;
+    }
+    for(const study of [0,1]){
+      const latest=ready.filter(([at,kind])=>kind===study&&at>now-3600000).at(-1);
+      if(latest)jobs.push([d,{tag:'reminder-'+latest[0]+'-'+study,url:study?'/#study':'/#today',body:study?'Хичээлийн сануулга':'Ажлын сануулга'},latest]);
+    }
+  }
+  if(changed)await save(db);
+  const failed=[];
+  await Promise.all(jobs.map(async ([d,p,entry])=>{
+    if(!await deliver(d,p))failed.push([d,entry]);
+  }));
+  if(failed.length){
+    const fresh=await read();
+    for(const [device,[at,kind]] of failed){
+      const d=fresh.list.find(x=>x.sub.endpoint===device.sub.endpoint&&x.updated===device.updated);
+      if(!d)continue;
+      if(device.expired){fresh.list=fresh.list.filter(x=>x!==d);continue;}
+      if(kind===2||now-at>180000)continue;
+      d.events.push([at,kind]);
+    }
+    await save(fresh);
+    db.list=fresh.list;
+  }
+  const next=nextTime(db.list);
+  if(Number.isFinite(next))await wake(Math.max(now+1000,next<=now?now+30000:next),now);
+  console.info('Reminder queue processed',{jobs:jobs.length,failed:failed.length});
 }
 export default async function handler(req,res){
   res.setHeader('Cache-Control','no-store');
+  if(req.method==='GET'&&req.query?.health==='1'){
+    const keys=JSON.parse(process.env.TEMUUL_PUSH_KEYS||'{}');
+    const configured=Boolean(keys.privateKey&&keys.publicKey&&process.env.BLOB_READ_WRITE_TOKEN);
+    return res.status(configured?200:503).json({sha:process.env.VERCEL_GIT_COMMIT_SHA,configured,publicKey:keys.publicKey});
+  }
   if(req.method!=='POST')return res.status(405).end();
   const token=req.headers.authorization?.match(/^Bearer ([\w.-]{40,8192})$/)?.[1];
   if(!token)return res.status(401).end();
@@ -93,7 +152,7 @@ export default async function handler(req,res){
   try{
     const b=req.body||{};
     if(b.action==='tick')return await tick(token,res);
-    if(!['subscribe','send','remove','test'].includes(b.action))return res.status(400).end();
+    if(!['subscribe','send','remove','test','later'].includes(b.action))return res.status(400).end();
     const uid=await auth(token);
     if(!uid)return res.status(401).end();
     const who=b.action==='send'?await target(b,token,uid):uid;
@@ -106,18 +165,35 @@ export default async function handler(req,res){
       const sub={endpoint:b.sub.endpoint,keys:{auth:b.sub.keys.auth,p256dh:b.sub.keys.p256dh}};
       const prev=db.list.find(d=>d.sub.endpoint===sub.endpoint);
       if(prev&&prev.owner!==owner)return res.status(409).end();
-      const events=b.events.filter(([at])=>at>now);
-      if(prev&&JSON.stringify(prev.events)===JSON.stringify(events)&&now-prev.updated<86400000)return ok();
+      const events=b.events.filter(([at])=>at>now).sort((a,b)=>a[0]-b[0]);
+      const result=async()=>{
+        let queued=true;
+        try{await wake(nextTime(db.list));}
+        catch(e){queued=false;console.error('Reminder scheduling failed',e.name);}
+        return res.status(200).json({ok:true,queued,count:events.length});
+      };
+      if(prev&&JSON.stringify(prev.events)===JSON.stringify(events)&&now-prev.updated<86400000)return result();
       db.list=db.list.filter(d=>d.sub.endpoint!==sub.endpoint&&now-d.updated<90*86400000);
       if(db.list.filter(d=>d.owner===owner).length>=6||db.list.length>=300)return res.status(429).end();
-      db.list.push({owner,sub,events,updated:now,seen:prev?.seen||{}});
-      await save(db);return ok();
+      db.list.push({...prev,owner,sub,events,updated:now,seen:prev?.seen||{}});
+      await save(db);return result();
     }
     if(b.action==='remove'){
       db.list=db.list.filter(d=>d.owner!==owner||d.sub.endpoint!==b.endpoint);await save(db);return ok();
     }
-    const test=b.action==='test',mark=digest(test?'test':b.kind+b.id+b.event);
-    const devices=db.list.filter(d=>d.owner===owner&&now-d.updated<90*86400000&&now-(d.seen[mark]||0)>(test?12000:120000)&&now-(d.last||0)>(b.kind==='call'?1000:4000));
+    if(b.action==='later'){
+      const device=db.list.find(d=>d.owner===owner&&d.sub.endpoint===b.endpoint);
+      if(!device)return res.status(410).end();
+      if(now-(device.lastTest||0)<30000)return res.status(429).end();
+      device.testAt=now+20000;device.lastTest=now;
+      await save(db);
+      await wake(device.testAt,now);
+      return res.status(200).json({ok:true,at:device.testAt});
+    }
+    const test=b.action==='test';
+    if(test&&b.endpoint&&!db.list.some(d=>d.owner===owner&&d.sub.endpoint===b.endpoint))return res.status(410).end();
+    const mark=digest(test?'test':b.kind+b.id+b.event);
+    const devices=db.list.filter(d=>d.owner===owner&&(!test||!b.endpoint||d.sub.endpoint===b.endpoint)&&now-d.updated<90*86400000&&now-(d.seen[mark]||0)>(test?12000:120000)&&(test||b.kind==='call'||now-(d.last||0)>1500));
     if(!devices.length)return test?res.status(429).end():ok();
     for(const d of devices){
       d.seen=Object.fromEntries(Object.entries(d.seen).filter(([,at])=>at>now-120000));
@@ -133,7 +209,7 @@ export default async function handler(req,res){
       fresh.list=fresh.list.filter(d=>!devices.some(v=>v.expired&&v.sub.endpoint===d.sub.endpoint));
       await save(fresh);
     }
-    if(test&&!sent.some(Boolean))return res.status(502).end();
+    if(test&&!sent.some(Boolean))return res.status(devices.some(d=>d.expired)?410:502).end();
     return ok();
-  }catch{return res.status(503).json({ok:false});}
+  }catch(e){console.error('Push operation failed',e.name);return res.status(e.name==='BlobPreconditionFailedError'?409:503).json({ok:false});}
 }

@@ -1,5 +1,5 @@
-const CACHE = 'temuul-v3.0.0';
-const APP_SHELL = ['/world-core.js?v=3.0.0','/world.js?v=3.0.0','/world.css?v=3.0.0','/', '/index.html', '/redesign.css?v=3.0.0', '/motion.css?v=3.0.0', '/launch.css?v=3.0.0', '/growth.css?v=3.0.0', '/locale.js?v=3.0.0', '/growth-core.js?v=3.0.0', '/pet-pixel.js?v=3.0.0', '/pet-motion.css?v=3.0.0', '/coach.css?v=3.0.0', '/daily-plus.css?v=3.0.0', '/daily-plus.js?v=3.0.0', '/connections.js?v=3.0.0', '/voice.js?v=3.0.0', '/games.css?v=3.0.0', '/games.js?v=3.0.0', '/games-core.js?v=3.0.0', '/games-extra.js?v=3.0.0', '/manifest.json', '/favicon.svg?v=3.0.0', '/temuul-mark.png?v=3.0.0', '/icon-192.png?v=3.0.0', '/icon-512.png?v=3.0.0', '/icon-maskable-512.png?v=3.0.0', '/apple-touch-icon.png?v=3.0.0', '/fcm_setup.js', '/fcm_setup.js?v=3.0.0'];
+const CACHE = 'temuul-v3.0.1';
+const APP_SHELL = ['/world-core.js?v=3.0.1','/world.js?v=3.0.1','/world.css?v=3.0.1','/', '/index.html', '/redesign.css?v=3.0.1', '/motion.css?v=3.0.1', '/launch.css?v=3.0.1', '/growth.css?v=3.0.1', '/locale.js?v=3.0.1', '/growth-core.js?v=3.0.1', '/pet-pixel.js?v=3.0.1', '/pet-motion.css?v=3.0.1', '/coach.css?v=3.0.1', '/daily-plus.css?v=3.0.1', '/daily-plus.js?v=3.0.1', '/connections.js?v=3.0.1', '/voice.js?v=3.0.1', '/games.css?v=3.0.1', '/games.js?v=3.0.1', '/games-core.js?v=3.0.1', '/games-extra.js?v=3.0.1', '/manifest.json', '/favicon.svg?v=3.0.1', '/temuul-mark.png?v=3.0.1', '/icon-192.png?v=3.0.1', '/icon-512.png?v=3.0.1', '/icon-maskable-512.png?v=3.0.1', '/apple-touch-icon.png?v=3.0.1', '/fcm_setup.js', '/fcm_setup.js?v=3.0.1'];
 
 self.addEventListener('notificationclick',event => {
   event.notification.close();
@@ -27,10 +27,13 @@ self.addEventListener('notificationclick',event => {
 self.addEventListener('push',event=>{
   let item={};
   try{item=event.data.json();}catch{}
-  const url=typeof item?.url==='string'&&/^\/(?:\?(?:call|world=(?:arena|social)&friend)=[a-f0-9]{32})?#(?:today|study|connections|world)$/.test(item.url)?item.url:'/#today';
+  const url=typeof item?.url==='string'&&/^\/(?:\?(?:world=inbox|(?:call|world=(?:arena|social)&friend)=[a-f0-9]{32}))?#(?:today|study|connections|world)$/.test(item.url)?item.url:'/#today';
   event.waitUntil(self.registration.showNotification('Тэмүүл',{
     body:String(item?.body||'Шинэ мэдэгдэл').slice(0,100),icon:'/icon-192.png',badge:'/icon-192.png',
     tag:String(item?.tag||'temuul'),data:{url}
+  }).then(async()=>{
+    const windows=await clients.matchAll({type:'window',includeUncontrolled:true});
+    for(const client of windows)client.postMessage({type:'PUSH_SHOWN',tag:item?.tag});
   }));
 });
 

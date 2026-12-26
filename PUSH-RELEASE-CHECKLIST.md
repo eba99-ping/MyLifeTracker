@@ -1,4 +1,13 @@
-# Closed-app reminder release gate
+# Web Push release check (v3.0.1)
+
+1. Check that /api/push?health=1 reports configured and the release SHA. Verify that the GitHub reminder workflow succeeds and the delayed /api/reminders job runs. A queue wake checks the current schedule. The hourly job is a fallback.
+2. On the iPhone, launch the app installed from Safari, sign in and enable notifications from the bell. Select the delayed test, close the app and lock the screen. Confirm the notification opens the inbox.
+3. Test a task and class reminder while closed, then a rescheduled and cancelled reminder. Verify one delivery per due category and no delivery for cancelled events. Reopen to refresh the rolling schedule.
+4. Use two consenting test accounts to check chat and incoming call notifications. Disable push on one device and verify tests stop there.
+
+## Archived Firebase Functions checklist for v2.15
+
+The current Vercel deployment uses Web Push, private Blob storage and Vercel Queues. Keep the older scheduler disabled to avoid duplicate delivery.
 
 The frontend can register an FCM device and send its planner/class schedule to the owner's private reminder registry. **A registered token is not evidence that a background sender is deployed or that a device displayed a notification.**
 

@@ -1,4 +1,9 @@
 {
+  "functions": {
+    "api/reminders.js": {
+      "experimentalTriggers": [{"type":"queue/v2beta","topic":"temuul-reminders"}]
+    }
+  },
   "cleanUrls": true,
   "trailingSlash": false,
   "headers": [

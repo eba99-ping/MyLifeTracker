@@ -1,5 +1,5 @@
-import {shuffle,neighbors,moveTile,solved,makePuzzle,safeScores,recordScore,mergeBoard,mineNeighbors,mineField,revealMineArea,lineWinner,computerMove,snakeStep} from './games-core.js?v=3.0.0';
-import {extraGames,mountExtra} from './games-extra.js?v=3.0.0';
+import {shuffle,neighbors,moveTile,solved,makePuzzle,safeScores,recordScore,mergeBoard,mineNeighbors,mineField,revealMineArea,lineWinner,computerMove,snakeStep} from './games-core.js?v=3.0.1';
+import {extraGames,mountExtra} from './games-extra.js?v=3.0.1';
 
 const root=document.getElementById('page-games');
 if(root){

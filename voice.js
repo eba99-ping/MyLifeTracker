@@ -392,14 +392,6 @@ globalThis.TemuulVoice = (() => {
     });
   }
   byId('chatMessageDismiss').onclick=()=>{byId('chatMessageNotice').hidden=true;};
-  byId('chatEnableNotifications').onclick=async()=>{
-    const button=byId('chatEnableNotifications');
-    let permission;
-    try{permission=await globalThis.Notification?.requestPermission();}
-    catch{permission='unavailable';}
-    if(permission==='granted')globalThis.TemuulWorld?.enable();
-    const text=permission==='granted'?'🔔 Мэдэгдэл асаалттай':permission==='denied'?'Мэдэгдлийн зөвшөөрлөө шалгаарай':'Энэ хөтөч системийн мэдэгдэл дэмжихгүй байна';
-    button.textContent=globalThis.TemuulLocale?.t(text)||text;
-  };
+  byId('chatEnableNotifications').onclick=()=>globalThis.TemuulWorld?.request();
   return {update,watch};
 })();
