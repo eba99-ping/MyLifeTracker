@@ -293,19 +293,6 @@ globalThis.TemuulWorld=(()=>{
     if(open&&tab==='inbox')render();
     ctx.refreshPush?.();
   }
-  function greetingCard(){
-    const on=get('dailyGreetings',true)!==false;
-    const next=get('greetingAt',0);
-    const waiting=next>Date.now()?new Date(next):null;
-    const hour=waiting?.getHours();
-    const rows=[['🌤️','Өглөө','Morning',8],['🍲','Өдөр','Afternoon',13],['🌙','Орой','Night',22]];
-    const message=on?(waiting?tr('Дараагийн мэндчилгээ · ','Next greeting · ')+fmt(next):tr('Утасны цагаар өдөр бүр','Every day in local time')):tr('Мэндчилгээ унтарсан','Greetings are off');
-    return `<section class="w-greetings"><h4>${tr('Өдрийн мэндчилгээ','Daily greetings')}</h4>
-      <div class="w-times">${rows.map(([icon,mn,en,h])=>`<div class="${on&&hour===h?'upcoming':''}"><span aria-hidden="true">${icon}</span>${tr(mn,en)}<b>${String(h).padStart(2,'0')}:00</b></div>`).join('')}</div>
-      <small>${esc(message)}</small>
-      ${btn('greetings',on?tr('Мэндчилгээ унтраах','Turn greetings off'):tr('Мэндчилгээ асаах','Turn greetings on'),'','greet-switch')}
-    </section>`;
-  }
   function inbox(){
     const permission=globalThis.Notification?.permission,ready=subscribed();
     const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -320,7 +307,7 @@ globalThis.TemuulWorld=(()=>{
       !user?btn('edit','Нэвтрэх →','','primary'):install||blocked||!permission?'':btn('enable','Мэдэгдэл асаах','','primary');
     return `<div class="w-columns social">${box(tr('Энэ төхөөрөмж','This device'),`<strong class="w-push-state">${ready?'● Push бүртгэлтэй':'○ Push идэвхгүй'}</strong>
       <p>${help}</p><div class="w-flex">${actions}</div><p role="status" id="pushInfo">${esc(pushInfo)}</p>
-      <small>Чат, дуудлага, найзын хүсэлт, ажлын болон хичээлийн сануулга. Утас интернеттэй үед хүлээн авна.</small>${ready?greetingCard():''}`)}
+      <small>${tr('Чат, дуудлага, найзын хүсэлт, сануулга, өдөр тутмын мэндчилгээ.','Chats, calls, friend requests, reminders and daily greetings.')}</small>`)}
       ${box('Мэдэгдэл · '+notes.filter(n=>!n.read).length,btn('read','Бүгдийг уншсан')+notes.map((n,i)=>btn('note',`<span>${n.read?'':'● '}${esc(n.title)}</span><small>${fmt(n.at)}</small>`,i,'peer '+(n.read?'':'selected'))).join('')+(!notes.length?'<p>Шинэ мэдэгдэл алга.</p>':''))}</div>`;
   }
   function render(){
@@ -397,12 +384,6 @@ globalThis.TemuulWorld=(()=>{
       case 'remove':if(confirm('Устгах уу?'))await fb.deleteDoc(doc(selected,'posts',v));break;
       case 'leave':if(!confirm('Тоглолтыг орхих уу?'))return;await match('leave',v);break;
       case 'invite':case 'accept':case 'cancel':case 'move':await match(key,v);break;
-      case 'greetings':{
-        if(sending)return info(tr('Бүртгэл дуусахыг түр хүлээнэ үү.','Please wait for registration.'),true);
-        if(!ctx.synced()||!navigator.onLine)return info(tr('Интернетэд холбогдоод дахин оролдоорой.','Reconnect and try again.'),true);
-        await enable(false,get('dailyGreetings',true)===false);
-        break;
-      }
       case 'enable':await ctx.requestNotifications();break;
       case 'disable':await disable();break;
       case 'test':case 'later':await testPush(key);break;
@@ -540,7 +521,7 @@ globalThis.TemuulWorld=(()=>{
       info(pushError(e),true);
     }
   }
-  async function enable(interactive=true,greetingChange){
+  async function enable(interactive=true){
     if(!user){if(interactive)info('Апп хаалттай үед мэдэгдэл авахын тулд эхлээд нэвтэрнэ үү.',true);return;}
     if(!navigator.serviceWorker||globalThis.Notification?.permission!=='granted'){
       if(interactive)info('Суулгасан апп дотроос мэдэгдлээ зөвшөөрөөрэй.',true);return;
@@ -565,28 +546,21 @@ globalThis.TemuulWorld=(()=>{
       if(tag!==scope)return;
       const upcoming=ctx.data().events.filter(e=>e.at>Date.now()&&e.at-Date.now()<16*86400000).slice(0,200);
       const events=upcoming.map(e=>[e.at.getTime(),e.kind==='class'?1:0]);
-      const greeting={zone:Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Ulaanbaatar',lang:tr('mn','en'),
-        enabled:greetingChange??get('dailyGreetings',undefined)};
+      const greeting={zone:Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Ulaanbaatar',lang:tr('mn','en')};
       const state=JSON.stringify([tag,sub.endpoint,events,greeting,ctx.today()]);
-      if(!interactive&&greetingChange===undefined&&((lastSync===state&&(!get('greetingAt',0)||get('greetingAt',0)>Date.now()))||!get('sub',false)))return;
+      if(!interactive&&(lastSync===state||!get('sub',false)))return;
       const result=await server({action:'subscribe',sub:sub.toJSON(),events,greeting});
       if(tag!==scope)return;
-      if('greetingAt' in result){
-        put('greetingAt',result.greetingAt);
-        put('dailyGreetings',Boolean(result.greetingAt));
-        if(open&&tab==='inbox')render();
-      }
       // Preserve claims while the app wakes up and the server processes a due reminder.
       const recent=get('scheduled',[]).filter(([,at])=>at<=Date.now()&&at>Date.now()-12*3600000);
       put('scheduled',result.queued===false?recent:recent.concat(upcoming.map(e=>[e.id,e.at.getTime()])));
       put('sub',true);lastSync=result.queued===false?'':state;attempts=0;clearTimeout(retryTimer);
       if(result.queued===false)info('Чат бүртгэгдлээ. Цагтай сануулгыг дараа дахин шалгаарай.',true);
-      else if(greetingChange!==undefined)info(greetingChange?tr('Өдөр бүр мэндчилгээ ирнэ.','Daily greetings are on.'):tr('Мэндчилгээ унтарлаа. Бусад сануулга хэвээр.','Greetings are off. Other reminders are unchanged.'),true);
       else if(interactive||!pushInfo)info('Бүртгэлтэй · '+events.length+' цагтай сануулга',interactive);
     }catch(e){
       if(tag!==scope)return;
-      info(pushError(e),interactive||greetingChange!==undefined);
-      if(!interactive&&greetingChange===undefined&&attempts++<3&&get('sub',false)){
+      info(pushError(e),interactive);
+      if(!interactive&&attempts++<3&&get('sub',false)){
         clearTimeout(retryTimer);retryTimer=setTimeout(syncPush,10000*attempts);
       }
     }finally{sending=false;}

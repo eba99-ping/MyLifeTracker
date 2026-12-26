@@ -110,3 +110,13 @@ for(const [start,due] of [['2026-03-08T04:00Z','2026-03-08T12:00Z'],['2026-11-01
 await run({action:'remove',endpoint:sub.endpoint});
 assert.equal(list.length,0);
 console.log('PASS: recurring greetings, stale slots, retries, opt-out, translation, travel and DST');
+
+const pools=vm.runInContext('greetings',ctx);
+for(const lang of ['mn','en']){
+  const all=pools.flatMap(slot=>slot[lang]);
+  assert.equal(new Set(all).size,36);
+  assert(all.every(text=>text.length>0&&text.length<100));
+}
+assert(pools[0].mn.some(text=>text.includes('дулаахан хувцаслаарай')));
+assert(!fs.readFileSync('world.js','utf8').includes('greetingCard'));
+console.log('PASS: automatic, setup-free greetings in both languages');

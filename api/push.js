@@ -108,56 +108,86 @@ async function wake(at,now=Date.now()){
 // One future local-time greeting per device, independent of the planner horizon.
 const greetings=[
   {hour:8,mn:[
-    '☀️ Өглөөний мэнд! Сайхан амарсан уу? Өнөөдрийг тайван эхлээрэй.',
-    '🌤️ Сайн унтав уу? Цонхоо онгойлгоод жаахан цэвэр агаар амьсгалах уу?',
-    '🌱 Өглөөний мэнд! Өнөөдөр өөртөө ямар жижигхэн баяр бэлэглэх вэ?',
-    '☀️ Сайхан амарсан уу? Өглөөний цайгаа тухтай уугаарай.',
-    '🌼 Шинэ өглөөний мэнд! Өнөөдөр чамд нэг сайхан зүйл тохиолдоосой.',
-    '🌤️ Өглөөний мэнд! Дуртай дуугаа тавиад өдрөө эхлүүлэх үү?',
-    '☀️ Сайхан амарсан уу? Өнөөдөр яаралгүй, өөрийнхөө хэмнэлээр урагшлаарай.'
+    "Өглөөний мэнд ээ ☀️ Сайхан амарсан уу?",
+    "Гадаа хүйтэн байвал дулаахан хувцаслаарай, за юу? 🧣",
+    "Сэрчихсэн үү? Өглөөний цайгаа уугаарай даа 🥐",
+    "Өнөөдөр чамд нэг гоё юм тохиолдоосой 🍀",
+    "Нойр чинь хүрээд л байна уу? Жаахан суниах уу? 🐱",
+    "Өглөөний мэнд! Гарахдаа түлхүүрээ авсан биз? 🔑",
+    "Шинэ өглөөний мэнд ээ 🌷 Өнөөдөр чиний өдөр шүү!",
+    "Сайн унтав уу? Гоё зүүд зүүдэлсэн үү? 🐣",
+    "Өглөөний мэнд ээ! Дуртай дуугаа тавиад өдрөө эхлүүлье 🎧",
+    "Гарах гэж байгаа бол замдаа болгоомжтой яваарай 🤍",
+    "Өнөө өглөө нэг аяга бүлээн цай ямар вэ? ☕",
+    "Өглөөний мэнд! Өнөөдөр инээх шалтгаан олон байг 🌻"
   ],en:[
-    '☀️ Good morning! Did you sleep well? Take your time waking up.',
-    '🌤️ Morning! How about a little fresh air by the window?',
-    '🌱 Good morning! What small treat will you give yourself today?',
-    '☀️ Sleep well? Enjoy a quiet moment with your breakfast.',
-    '🌼 Good morning! I hope something lovely surprises you today.',
-    '🌤️ Morning! How about starting the day with your favorite song?',
-    '☀️ Rested up? Take today at your own pace.'
+    "Morning, sunshine ☀️ Did you sleep well?",
+    "Chilly outside? Bundle up, okay? 🧣",
+    "Up yet? Don’t forget breakfast 🥐",
+    "Hope something lovely finds you today 🍀",
+    "Still sleepy? How about a big stretch? 🐱",
+    "Morning! Got your keys before you head out? 🔑",
+    "Good morning 🌷 Today’s your day!",
+    "Sleep well? Any lovely dreams? 🐣",
+    "Morning! Let’s start the day with your favorite song 🎧",
+    "Heading out? Take care on the way 🤍",
+    "How about a warm cup of tea this morning? ☕",
+    "Morning! Hope you find plenty to smile about today 🌻"
   ]},
   {hour:13,mn:[
-    '🍲 Өдрийн мэнд! Хоолоо идсэн үү? Жаахан тухлаарай.',
-    '🌿 Өдөр чинь хэр өнгөрч байна? Түр завсарлаад мөрөө суллаарай.',
-    '💧 Өдрийн мэнд! Нэг аяга ус уугаад цааш үргэлжлүүлэх үү?',
-    '☁️ Зав гарвал гадаа жаахан алхаарай. Үдээс хойших ажилд нь амжилт!',
-    '🍎 Хоолоо идсэн үү? Өнөөдрийн хамгийн гоё мөч чинь юу байв?',
-    '🌻 Өдрийн мэнд! Хэдхэн минут дуртай зүйлдээ зориулаарай.',
-    '🌿 Өдөр чинь завгүй байна уу? Түр амсхийгээд нэг нэгээр нь хийгээрэй.'
+    "Хоолоо идсэн үү? Завгүй байсан ч өлсөөд байж болохгүй шүү 🍲",
+    "Хөөе, өнөөдөр ус уусан билүү? 💧",
+    "Өдөр чинь хэр өнгөрч байна даа? 🐾",
+    "Нүдээ түр амраагаад цонхоор хараарай. Тэнгэр ямар байна? ☁️",
+    "Ядарч байна уу? Жаахан амсхийж болно шүү 🌿",
+    "Үдээс хойш хийх зүйлд чинь амжилт! Чи чадна аа 🐝",
+    "Өдрийн мэнд ээ! Өнөөдөр юу идэв дээ? 🍜",
+    "Мөрөө жаахан суллаарай. Тэгээд нэг сайхан суниачих 🐈",
+    "Өнөөдөр чамайг юу инээлгэв? 😊",
+    "Зав гарвал жаахан алхах уу? Хэдхэн минут ч гоё шүү 🍃",
+    "Чамд нэг жижигхэн тэврэлт явууллаа 🫶",
+    "Өдөр чинь нэг л бүтэхгүй байвал түр завсарлаад үзээрэй 🤍"
   ],en:[
-    '🍲 How about lunch? Take a little time to enjoy it.',
-    '🌿 How is your day going? Pause and relax your shoulders.',
-    '💧 Afternoon check-in! Time for a glass of water?',
-    '☁️ Got a moment for a short walk? Have a lovely afternoon.',
-    '🍎 Had lunch yet? What’s been the best part of your day so far?',
-    '🌻 Good afternoon! Take a few minutes for something you love.',
-    '🌿 Busy day? Take a breather, then one thing at a time.'
+    "Had lunch? Save a little time to eat, even on busy days 🍲",
+    "Hey, have you had any water today? 💧",
+    "How’s your day going so far? 🐾",
+    "Rest your eyes for a moment. How’s the sky looking? ☁️",
+    "Feeling tired? It’s okay to take a breather 🌿",
+    "Good luck this afternoon! You’ve got this 🐝",
+    "Hi there! What’s for lunch today? 🍜",
+    "Relax those shoulders. Now for a good stretch 🐈",
+    "What made you smile today? 😊",
+    "A little walk? Even a few minutes can feel lovely 🍃",
+    "Sending you a tiny hug 🫶",
+    "If today feels a little off, take a moment for yourself 🤍"
   ]},
   {hour:22,mn:[
-    '🌙 Өнөөдөр их хичээлээ. Одоо тухтай амраарай. Сайхан зүүдлээрэй!',
-    '✨ Унтахаасаа өмнө өнөөдрийн нэг сайхан мөчөө санаарай. Сайхан амраарай!',
-    '🌙 Өнөөдөр ямар ч өдөр байсан, одоо амрах цаг. Сайхан нойрсоорой.',
-    '💫 Маргааш дахиад уулзъя. Дулаахан хучаад сайхан амраарай!',
-    '🌌 Өдрийн ажлаа түр орхиод өөртөө амрах зав гаргаарай. Сайхан зүүдлээрэй.',
-    '🌙 Оройн мэнд! Утсаа түр тавиад тухтай амрах уу? Сайхан нойрсоорой.',
-    '✨ Өнөөдөр хийсэн жижиг зүйлсээрээ ч бахархаарай. Сайхан амраарай!'
+    "Сайхан амраарай даа 🌙 Зүүдэндээ уулзъя!",
+    "Хөнжлөө сайн нөмрөөрэй. Гоё зүүд зүүдлээрэй 🧸",
+    "Өнөөдөр их хичээлээ шүү. Одоо жаахан амар даа 🤍",
+    "Маргааш дахиад уулзъя. Тавтай нойрсоорой ✨",
+    "Унтахаасаа өмнө сэрүүлгээ тавьсан билүү? ⏰ Сайхан амраарай!",
+    "Өнөөдөр ямар ч өдөр байсан, шөнө нь тайван байг 🌌",
+    "Нойр чинь хүрч байна уу? Утсаа тавиад тухтай хэвтээрэй 💤",
+    "Оройн мэнд ээ. Өнөөдрийн хамгийн гоё мөч чинь юу байв? 🌙",
+    "Үлдсэнийг нь маргааш болъё доо. Сайхан амраарай 🐻",
+    "Маргааш өглөө инээмсэглээд сэрээрэй. Сайхан зүүдлээрэй ⭐",
+    "Нүдээ аниад мөрөө суллаарай. Тавтай нойрсоорой 🌙",
+    "Унтчихсан уу? Сайхан амраарай даа 🐾"
   ],en:[
-    '🌙 You worked hard today. Rest easy and sweet dreams!',
-    '✨ Think of one lovely moment from today. Sleep well!',
-    '🌙 Whatever today brought, you can rest now. Good night.',
-    '💫 See you tomorrow. Get cozy and sleep well!',
-    '🌌 Leave the day’s work for tomorrow. Sweet dreams.',
-    '🌙 Ready to put your phone down and get cozy? Good night!',
-    '✨ Be proud of the little things you did today. Sleep well!'
-  ]}
+    "Sleep tight 🌙 See you in dreamland!",
+    "Snuggle under your blanket. Sweet dreams 🧸",
+    "You worked hard today. Rest easy now 🤍",
+    "See you tomorrow. Sleep well ✨",
+    "Alarm set for tomorrow? ⏰ Good night!",
+    "Whatever today brought, I hope tonight is peaceful 🌌",
+    "Sleepy? Put the phone down and get cozy 💤",
+    "Evening! What was your favorite moment today? 🌙",
+    "The rest can wait until tomorrow. Sleep well 🐻",
+    "Hope you wake up smiling tomorrow. Sweet dreams ⭐",
+    "Close your eyes and let your shoulders relax. Good night 🌙",
+    "Asleep already? Sleep tight 🐾"
+  ]},
 ];
 function localClock(zone){
   return new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
@@ -211,7 +241,9 @@ export async function runDue(stage=()=>{}){
       d.greeting=active?nextGreeting(g.zone,g.lang,now):undefined;
       if(active&&now-g.at<30*60000){
         const pool=greetings[g.slot][g.lang];
-        jobs.push([d,{tag:'greeting-'+g.day+'-'+g.slot,url:'/#today',body:pool[g.day%pool.length]},[g.at,3,g]]);
+        // Keep the same rotation on the owner's devices without storing a name.
+        const variant=(g.day+parseInt(d.owner.slice(0,4),16)+g.slot*5)%pool.length;
+        jobs.push([d,{tag:'greeting-'+g.day+'-'+g.slot,url:'/#today',body:pool[variant]},[g.at,3,g]]);
       }
     }
     if(!ready.length&&!test)continue;

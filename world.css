@@ -50,11 +50,3 @@
 #page-today .quick-launch b{font-size:10px}#page-today .quick-launch{gap:5px}.top-actions{gap:4px}.top-actions>button,#worldBell{min-width:37px;min-height:39px;width:37px;padding:3px}.brand{gap:5px}.brand h1{font-size:17px}}
 @media(max-width:365px){.topbar .brand h1{display:none}.top-actions{gap:3px}.w-btn{font-size:12px;padding:8px}.w-row{gap:5px}}
 @media(prefers-reduced-motion:reduce){.w-frame,.w-playing .w-animal{animation:none}}
-
-.w-greetings{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
-.w-greetings h4{margin:0 0 10px}
-.w-times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:9px}
-.w-times>div{display:grid;justify-items:center;gap:4px;background:var(--surface-2);color:var(--muted);border:1px solid var(--line);border-radius:14px;padding:10px 1px;font-size:11px;line-height:1.35}
-.w-times span{font-size:20px}.w-times b{font-size:14px;font-variant-numeric:tabular-nums;color:var(--ink)}
-.w-times .upcoming{border-color:var(--brand);background:var(--brand-soft);color:var(--ink)}
-.w-greetings .greet-switch{width:100%;margin:10px 0 0}

@@ -1,9 +1,9 @@
 # Changelog
 
-## v3.1.0 — Daily greetings
+## v3.1.1 — Daily greetings
 
 - Push subscribers get rotating morning, afternoon and bedtime greetings at 08:00, 13:00 and 22:00 after device sync. Times follow the device time zone, with Mongolian and English copy.
-- The inbox shows the next delivery and lets users turn off greetings independently of other notifications.
+- 36 messages per language rotate automatically. No greeting setup, location permission or weather lookup is needed.
 
 ## v3.0.1 — Scheduled Web Push
 
