@@ -27,7 +27,9 @@ async function read(path=registry){
   const blob=await get(path,{access:'private',useCache:false});
   if(!blob)return {list:[]};
   if(blob.statusCode!==200)throw Error();
-  return {list:await new Response(blob.stream).json(),etag:blob.blob.etag};
+  const etag=blob.blob.etag;
+  if(!etag||etag.startsWith('W/'))console.info('Registry version unavailable',{weak:!!etag,encoded:!!blob.headers?.get('content-encoding')});
+  return {list:await new Response(blob.stream).json(),etag};
 }
 async function save(db,path=registry){
   return put(path,JSON.stringify(db.list),{access:'private',addRandomSuffix:false,...(db.etag?{ifMatch:db.etag}:{allowOverwrite:false})});
@@ -42,10 +44,13 @@ function errorCode(e){
 // Test conditional updates on an isolated, non-user record on each release.
 async function checkRegistry(sha){
   const path='push-registry-probe.json';
-  const initial=await put(path,JSON.stringify([{step:1,sha}]),{access:'private',addRandomSuffix:false,allowOverwrite:true});
+  const initial=await put(path,JSON.stringify([{step:1,sha,events:Array.from({length:180},(_,i)=>[Date.now()+i*60000,0])}]),{access:'private',addRandomSuffix:false,allowOverwrite:true});
   const db=await read(path);
   if(db.list[0]?.sha!==sha)throw Error('probe read');
   const meta=await head(path);
+  const normal=await get(path,{access:'private',useCache:false,headers:{'Accept-Encoding':'identity'}});
+  await normal.stream.cancel();
+  console.info('Identity encoding probe',{match:normal.blob.etag===meta.etag});
   console.info('Registry probe versions',{present:!!db.etag,consistent:db.etag===meta.etag,putMatches:initial.etag===meta.etag,weak:db.etag?.startsWith('W/'),quoted:db.etag?.startsWith('"')});
   db.list[0].step=2;
   await save(db,path);
