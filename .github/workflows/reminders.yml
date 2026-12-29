@@ -2,7 +2,7 @@ name: Check Temuul reminders
 on:
   push:
     branches: [main]
-    paths: ['api/push.js', 'api/reminders.js', '.github/workflows/reminders.yml']
+    paths: ['greetings.js', 'api/push.js', 'api/reminders.js', '.github/workflows/reminders.yml']
   schedule:
     - cron: '17 * * * *'
   workflow_dispatch:

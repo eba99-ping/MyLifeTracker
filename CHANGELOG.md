@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.2.0 — Daily greetings
+
+- Schedule three or four greetings per local day, with 210 original messages per language. Existing active push registrations migrate automatically. Preserve opt-outs and quiet hours.
+- Personalize from profile, Pet, upcoming exam dates and completed days. Add optional birthday month and day, and city-level weather when available.
+- Include a declarative Web Push payload for supported devices. Keep the service worker fallback and show delayed test status in the inbox.
+- Retry temporary AI timeouts on a second Gemini model within the chat deadline.
+
 ## v3.1.2 — Notification registration fix
 
 - Fix failed updates on larger push registries, retry concurrent updates once and verify a full-size conditional write on each push server release.

@@ -28,6 +28,6 @@ assert.deepEqual(C.draft('/task маргааш 13:00 Ном унших'),{title:
 assert.equal(C.draft('hi'),null);
 const html=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
 for(const f of ['world-core.js','world.js','world.css']){
-  assert(html.includes(f+'?v=3.1.2'));assert(sw.includes(f+'?v=3.1.2'));
+  assert(html.includes(f+'?v=3.2.0'));assert(sw.includes(f+'?v=3.2.0'));
 }
 console.log('PASS: multiplayer turns, variants, cup, calendar rollover, unlocks, coin deduplication, coach drafts and offline assets');

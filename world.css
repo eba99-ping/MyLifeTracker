@@ -19,6 +19,9 @@
 .w-hero h2{font-size:clamp(29px,4.1vw,46px);line-height:1.25;margin:8px 0}
 .w-hero p{font-size:14px}.w-hero>div{width:58%}.w-hero>.w-animal{position:absolute;width:clamp(105px,22%,180px);bottom:6%;right:14%;filter:drop-shadow(0 8px 7px #170e415c)}
 .w-columns{display:grid;grid-template-columns:1fr 1.13fr;gap:18px;align-items:start}.w-columns.social{grid-template-columns:minmax(265px, .72fr) 1.28fr}
+.w-check{padding:12px 14px;margin:12px 0;background:var(--brand-soft);color:var(--ink);border-radius:14px;font-size:14px}
+.w-box .w-check p{color:var(--ink);margin:6px 0 0}
+.w-check small{display:block;line-height:1.6;margin-top:8px}
 .w-columns>*{min-width:0}.w-box{background:var(--surface);border:1px solid var(--line);border-radius:21px;padding:22px;margin-bottom:16px;overflow-wrap:anywhere;box-shadow:var(--shadow)}
 .w-box h3{font-size:19px;margin:0 0 12px;letter-spacing:-.03em}.w-box h4{margin:16px 0 7px}.w-box p{font-size:14px;white-space:pre-wrap;margin:10px 0;color:var(--muted)}
 .w-box small{color:var(--muted);font-size:12px}.w-box .primary small{color:white}
@@ -50,3 +53,5 @@
 #page-today .quick-launch b{font-size:10px}#page-today .quick-launch{gap:5px}.top-actions{gap:4px}.top-actions>button,#worldBell{min-width:37px;min-height:39px;width:37px;padding:3px}.brand{gap:5px}.brand h1{font-size:17px}}
 @media(max-width:365px){.topbar .brand h1{display:none}.top-actions{gap:3px}.w-btn{font-size:12px;padding:8px}.w-row{gap:5px}}
 @media(prefers-reduced-motion:reduce){.w-frame,.w-playing .w-animal{animation:none}}
+.w-push-tools summary{cursor:pointer;color:var(--brand);font-size:14px;padding:10px 0}
+.w-box small a{color:inherit;text-decoration:underline}

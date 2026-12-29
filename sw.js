@@ -1,5 +1,5 @@
-const CACHE = 'temuul-v3.1.2';
-const APP_SHELL = ['/world-core.js?v=3.1.2','/world.js?v=3.1.2','/world.css?v=3.1.2','/', '/index.html', '/redesign.css?v=3.1.2', '/motion.css?v=3.1.2', '/launch.css?v=3.1.2', '/growth.css?v=3.1.2', '/locale.js?v=3.1.2', '/growth-core.js?v=3.1.2', '/pet-pixel.js?v=3.1.2', '/pet-motion.css?v=3.1.2', '/coach.css?v=3.1.2', '/daily-plus.css?v=3.1.2', '/daily-plus.js?v=3.1.2', '/connections.js?v=3.1.2', '/voice.js?v=3.1.2', '/games.css?v=3.1.2', '/games.js?v=3.1.2', '/games-core.js?v=3.1.2', '/games-extra.js?v=3.1.2', '/manifest.json', '/favicon.svg?v=3.1.2', '/temuul-mark.png?v=3.1.2', '/icon-192.png?v=3.1.2', '/icon-512.png?v=3.1.2', '/icon-maskable-512.png?v=3.1.2', '/apple-touch-icon.png?v=3.1.2', '/fcm_setup.js', '/fcm_setup.js?v=3.1.2'];
+const CACHE = 'temuul-v3.2.0';
+const APP_SHELL = ['/world-core.js?v=3.2.0','/world.js?v=3.2.0','/world.css?v=3.2.0','/', '/index.html', '/redesign.css?v=3.2.0', '/motion.css?v=3.2.0', '/launch.css?v=3.2.0', '/growth.css?v=3.2.0', '/locale.js?v=3.2.0', '/growth-core.js?v=3.2.0', '/pet-pixel.js?v=3.2.0', '/pet-motion.css?v=3.2.0', '/coach.css?v=3.2.0', '/daily-plus.css?v=3.2.0', '/daily-plus.js?v=3.2.0', '/connections.js?v=3.2.0', '/voice.js?v=3.2.0', '/games.css?v=3.2.0', '/games.js?v=3.2.0', '/games-core.js?v=3.2.0', '/games-extra.js?v=3.2.0', '/manifest.json', '/favicon.svg?v=3.2.0', '/temuul-mark.png?v=3.2.0', '/icon-192.png?v=3.2.0', '/icon-512.png?v=3.2.0', '/icon-maskable-512.png?v=3.2.0', '/apple-touch-icon.png?v=3.2.0', '/fcm_setup.js', '/fcm_setup.js?v=3.2.0'];
 
 self.addEventListener('notificationclick',event => {
   event.notification.close();
@@ -27,13 +27,22 @@ self.addEventListener('notificationclick',event => {
 self.addEventListener('push',event=>{
   let item={};
   try{item=event.data.json();}catch{}
-  const url=typeof item?.url==='string'&&/^\/(?:\?(?:world=inbox|(?:call|world=(?:arena|social)&friend)=[a-f0-9]{32}))?#(?:today|study|connections|world)$/.test(item.url)?item.url:'/#today';
-  event.waitUntil(self.registration.showNotification('Тэмүүл',{
+  const url=typeof item?.url==='string'&&/^\/(?:\?(?:world=inbox|(?:call|world=(?:arena|social)&friend)=[a-f0-9]{32}))?#(?:today|study|pet|connections|world)$/.test(item.url)?item.url:'/#today';
+  const testAt=item?.tag==='test'&&Number.isSafeInteger(item.testAt)?item.testAt:0;
+  const shown=self.registration.showNotification(String(item?.title||'Тэмүүл').slice(0,70),{
     body:String(item?.body||'Шинэ мэдэгдэл').slice(0,100),icon:'/icon-192.png',badge:'/icon-192.png',
-    tag:String(item?.tag||'temuul'),data:{url}
-  }).then(async()=>{
+    tag:testAt?'test-'+testAt:String(item?.tag||'temuul'),silent:false,data:{url,testAt}
+  });
+  event.waitUntil(shown.then(async()=>{
+    // Record only the test timestamp, never text or an endpoint. There may be no open page.
+    if(testAt){
+      try{
+        const cache=await caches.open('push-test-v1');
+        await cache.put('/.push-test',new Response(JSON.stringify({at:testAt,shownAt:Date.now()})));
+      }catch{}
+    }
     const windows=await clients.matchAll({type:'window',includeUncontrolled:true});
-    for(const client of windows)client.postMessage({type:'PUSH_SHOWN',tag:item?.tag});
+    for(const client of windows)client.postMessage({type:'PUSH_SHOWN',tag:item?.tag,testAt});
   }));
 });
 

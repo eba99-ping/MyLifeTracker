@@ -1,3 +1,4 @@
+import {greetings} from '../greetings.js';
 import {get,put,BlobPreconditionFailedError} from '@vercel/blob';
 import {sendNotification} from 'web-push';
 import {createRemoteJWKSet,jwtVerify} from 'jose';
@@ -82,10 +83,29 @@ async function target(body,token,uid){
   const sender=d[{message:'sender',invite:'host',post:'by'}[kind]];
   return sender?.stringValue===uid&&fresh(d.createdAt)?peer:null;
 }
+// A Home Screen web app is tied to the origin where it was installed.
+const origins=['https://temuul.vercel.app','https://my-life-tracker-seven.vercel.app'];
+function notificationPayload(device,payload){
+  const origin=origins.includes(device.origin)?device.origin:origins[0];
+  const navigate=new URL(payload.url,origin);
+  if(navigate.origin!==origin)throw Error('Invalid notification destination');
+  const tag=payload.testAt?'test-'+payload.testAt:payload.tag;
+  // Older workers read the flat fields. Supporting browsers can show the
+  // notification directly, even if the worker never starts on a locked phone.
+  return {...payload,web_push:8030,notification:{
+    title:payload.title||'Тэмүүл',body:payload.body,navigate:navigate.href,tag,silent:false,
+    icon:origin+'/icon-192.png',data:{url:payload.url,testAt:payload.testAt}
+  }};
+}
 async function deliver(device,payload){
   const keys=JSON.parse(process.env.TEMUUL_PUSH_KEYS);
   try{
-    await sendNotification(device.sub,JSON.stringify(payload),{vapidDetails:{subject:'https://temuul.vercel.app/contact',...keys},TTL:payload.call?60:900,urgency:'high',timeout:6500});
+    const seconds=payload.greeting?Math.floor((payload.until-Date.now())/1000):900;
+    if(seconds<1)return true;
+    const TTL=payload.call?60:Math.min(seconds,payload.greeting?600:900);
+    await sendNotification(device.sub,JSON.stringify(notificationPayload(device,payload)),{
+      vapidDetails:{subject:'https://temuul.vercel.app/contact',...keys},TTL,urgency:'high',timeout:6500
+    });
     return true;
   }catch(e){
     console.warn('Web Push rejected',Number(e.statusCode)||0);
@@ -129,93 +149,10 @@ async function wake(at,now=Date.now()){
   const delaySeconds=Math.max(1,Math.ceil((due-now)/1000));
   await queue.send('temuul-reminders',{at:due},{
     delaySeconds,retentionSeconds:delaySeconds+3600,
-    idempotencyKey:'at-'+due
+    idempotencyKey:'at-'+(process.env.VERCEL_DEPLOYMENT_ID||'local')+'-'+due
   });
 }
 // One future local-time greeting per device, independent of the planner horizon.
-const greetings=[
-  {hour:8,mn:[
-    "Өглөөний мэнд ээ ☀️ Сайхан амарсан уу?",
-    "Гадаа хүйтэн байвал дулаахан хувцаслаарай, за юу? 🧣",
-    "Сэрчихсэн үү? Өглөөний цайгаа уугаарай даа 🥐",
-    "Өнөөдөр чамд нэг гоё юм тохиолдоосой 🍀",
-    "Нойр чинь хүрээд л байна уу? Жаахан суниах уу? 🐱",
-    "Өглөөний мэнд! Гарахдаа түлхүүрээ авсан биз? 🔑",
-    "Шинэ өглөөний мэнд ээ 🌷 Өнөөдөр чиний өдөр шүү!",
-    "Сайн унтав уу? Гоё зүүд зүүдэлсэн үү? 🐣",
-    "Өглөөний мэнд ээ! Дуртай дуугаа тавиад өдрөө эхлүүлье 🎧",
-    "Гарах гэж байгаа бол замдаа болгоомжтой яваарай 🤍",
-    "Өнөө өглөө нэг аяга бүлээн цай ямар вэ? ☕",
-    "Өглөөний мэнд! Өнөөдөр инээх шалтгаан олон байг 🌻"
-  ],en:[
-    "Morning, sunshine ☀️ Did you sleep well?",
-    "Chilly outside? Bundle up, okay? 🧣",
-    "Up yet? Don’t forget breakfast 🥐",
-    "Hope something lovely finds you today 🍀",
-    "Still sleepy? How about a big stretch? 🐱",
-    "Morning! Got your keys before you head out? 🔑",
-    "Good morning 🌷 Today’s your day!",
-    "Sleep well? Any lovely dreams? 🐣",
-    "Morning! Let’s start the day with your favorite song 🎧",
-    "Heading out? Take care on the way 🤍",
-    "How about a warm cup of tea this morning? ☕",
-    "Morning! Hope you find plenty to smile about today 🌻"
-  ]},
-  {hour:13,mn:[
-    "Хоолоо идсэн үү? Завгүй байсан ч өлсөөд байж болохгүй шүү 🍲",
-    "Хөөе, өнөөдөр ус уусан билүү? 💧",
-    "Өдөр чинь хэр өнгөрч байна даа? 🐾",
-    "Нүдээ түр амраагаад цонхоор хараарай. Тэнгэр ямар байна? ☁️",
-    "Ядарч байна уу? Жаахан амсхийж болно шүү 🌿",
-    "Үдээс хойш хийх зүйлд чинь амжилт! Чи чадна аа 🐝",
-    "Өдрийн мэнд ээ! Өнөөдөр юу идэв дээ? 🍜",
-    "Мөрөө жаахан суллаарай. Тэгээд нэг сайхан суниачих 🐈",
-    "Өнөөдөр чамайг юу инээлгэв? 😊",
-    "Зав гарвал жаахан алхах уу? Хэдхэн минут ч гоё шүү 🍃",
-    "Чамд нэг жижигхэн тэврэлт явууллаа 🫶",
-    "Өдөр чинь нэг л бүтэхгүй байвал түр завсарлаад үзээрэй 🤍"
-  ],en:[
-    "Had lunch? Save a little time to eat, even on busy days 🍲",
-    "Hey, have you had any water today? 💧",
-    "How’s your day going so far? 🐾",
-    "Rest your eyes for a moment. How’s the sky looking? ☁️",
-    "Feeling tired? It’s okay to take a breather 🌿",
-    "Good luck this afternoon! You’ve got this 🐝",
-    "Hi there! What’s for lunch today? 🍜",
-    "Relax those shoulders. Now for a good stretch 🐈",
-    "What made you smile today? 😊",
-    "A little walk? Even a few minutes can feel lovely 🍃",
-    "Sending you a tiny hug 🫶",
-    "If today feels a little off, take a moment for yourself 🤍"
-  ]},
-  {hour:22,mn:[
-    "Сайхан амраарай даа 🌙 Зүүдэндээ уулзъя!",
-    "Хөнжлөө сайн нөмрөөрэй. Гоё зүүд зүүдлээрэй 🧸",
-    "Өнөөдөр их хичээлээ шүү. Одоо жаахан амар даа 🤍",
-    "Маргааш дахиад уулзъя. Тавтай нойрсоорой ✨",
-    "Унтахаасаа өмнө сэрүүлгээ тавьсан билүү? ⏰ Сайхан амраарай!",
-    "Өнөөдөр ямар ч өдөр байсан, шөнө нь тайван байг 🌌",
-    "Нойр чинь хүрч байна уу? Утсаа тавиад тухтай хэвтээрэй 💤",
-    "Оройн мэнд ээ. Өнөөдрийн хамгийн гоё мөч чинь юу байв? 🌙",
-    "Үлдсэнийг нь маргааш болъё доо. Сайхан амраарай 🐻",
-    "Маргааш өглөө инээмсэглээд сэрээрэй. Сайхан зүүдлээрэй ⭐",
-    "Нүдээ аниад мөрөө суллаарай. Тавтай нойрсоорой 🌙",
-    "Унтчихсан уу? Сайхан амраарай даа 🐾"
-  ],en:[
-    "Sleep tight 🌙 See you in dreamland!",
-    "Snuggle under your blanket. Sweet dreams 🧸",
-    "You worked hard today. Rest easy now 🤍",
-    "See you tomorrow. Sleep well ✨",
-    "Alarm set for tomorrow? ⏰ Good night!",
-    "Whatever today brought, I hope tonight is peaceful 🌌",
-    "Sleepy? Put the phone down and get cozy 💤",
-    "Evening! What was your favorite moment today? 🌙",
-    "The rest can wait until tomorrow. Sleep well 🐻",
-    "Hope you wake up smiling tomorrow. Sweet dreams ⭐",
-    "Close your eyes and let your shoulders relax. Good night 🌙",
-    "Asleep already? Sleep tight 🐾"
-  ]},
-];
 function localClock(zone){
   return new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 }
@@ -223,28 +160,127 @@ function wallTime(clock,ms){
   const parts=Object.fromEntries(clock.formatToParts(ms).map(p=>[p.type,+p.value]));
   return Date.UTC(parts.year,parts.month-1,parts.day,parts.hour,parts.minute);
 }
-function nextGreeting(zone,lang,now){
-  const clock=localClock(zone),wall=wallTime(clock,now),day=Math.floor(wall/86400000);
-  const next=greetings.findIndex(g=>g.hour>new Date(wall).getUTCHours());
-  const slot=next<0?0:next,localDay=day+Number(next<0);
-  const target=localDay*86400000+greetings[slot].hour*3600000;
-  // Re-evaluate the target's offset across daylight-saving changes.
-  let at=target;
-  for(let i=0;i<3;i++){
-    const delta=target-wallTime(clock,at);
-    if(!delta)break;
-    at+=delta;
-  }
-  return {zone,lang,slot,day:localDay,at};
+// Stable random draws per account and local day. A refresh must never reroll
+// today's schedule, even if the next queue callback arrives a little late.
+function draw(seed,limit){
+  return parseInt(digest(seed).slice(0,10),16)%limit;
 }
-function greetingConfig(options,previous,now){
-  if(options===undefined)return previous;
+function dailySlots(owner,day){
+  const extra=draw(owner+':extra:'+day,4);
+  const slots=extra<2?[0,1,4]:[0,1,extra,4];
+  return slots.map(slot=>{
+    const {start,end}=greetings[slot];
+    const minute=start+draw(owner+':time:'+day+':'+slot,end-start);
+    return {slot,minute};
+  });
+}
+function nextGreeting(zone,lang,now,owner='',last){
+  const clock=localClock(zone),wall=wallTime(clock,now),today=Math.floor(wall/86400000);
+  for(const day of [today,today+1]){
+    for(const {slot,minute} of dailySlots(owner,day)){
+      const target=day*86400000+minute*60000;
+      if(target<=wall||day===last?.day&&slot<=last.slot)continue;
+      let at=target;
+      for(let i=0;i<3;i++){
+        const delta=target-wallTime(clock,at);
+        if(!delta)break;
+        at+=delta;
+      }
+      if(at>now)return {zone,lang,slot,day,at,version:2};
+    }
+  }
+  throw Error('No upcoming greeting');
+}
+function greetingConfig(options,previous,now,owner){
+  if(options===undefined)return previous===undefined?nextGreeting('Asia/Ulaanbaatar','mn',now,owner):previous;
   const {zone,lang,enabled}=options||{};
   if(typeof zone!=='string'||!zone||zone.length>80||!['mn','en'].includes(lang)||
     (enabled!==undefined&&typeof enabled!=='boolean'))throw Error('invalid greeting preferences');
   if(enabled===false||(enabled===undefined&&previous===null))return null;
-  if(previous?.zone===zone)return {...previous,lang};
-  return nextGreeting(zone,lang,now);
+  if(previous?.version===2&&previous.zone===zone)return {...previous,lang};
+  return nextGreeting(zone,lang,now,owner);
+}
+const cities=new Map([
+  ['ulaanbaatar',['Улаанбаатар','Ulaanbaatar',47.92,106.92]],
+  ['darkhan',['Дархан','Darkhan',49.47,105.96]],
+  ['erdenet',['Эрдэнэт','Erdenet',49.03,104.04]],
+  ['khovd',['Ховд','Khovd',48,91.64]],
+  ['choibalsan',['Чойбалсан','Choibalsan',48.07,114.54]]
+]);
+function greetingContext(raw,headers){
+  if(!raw||typeof raw!=='object')return;
+  const clean=x=>typeof x==='string'&&/^[\p{L}\p{M}'’-]{1,22}$/u.test(x)?x:'';
+  const date=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x)?x:'';
+  const city=String(headers['x-vercel-ip-city']||'').toLowerCase();
+  return {name:clean(raw.name),pet:clean(raw.pet),
+    birthday:typeof raw.birthday==='string'&&/^\d\d-\d\d$/.test(raw.birthday)?raw.birthday:'',
+    exams:Array.isArray(raw.exams)?raw.exams.slice(0,30).map(date).filter(Boolean):[],
+    done:date(raw.done),city:headers['x-vercel-ip-country']==='MN'&&cities.has(city)?city:''};
+}
+const forecasts=new Map();
+async function weather(key,lang,now){
+  const place=cities.get(key);
+  if(!place)return;
+  try{
+    const [mn,en,lat,lon]=place;
+    let cached=forecasts.get(key);
+    if(!cached||cached.until<now){
+      const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,weather_code,wind_speed_10m&timeformat=unixtime';
+      const forecast=fetch(url,{signal:AbortSignal.timeout(2200)}).then(async r=>r.ok?(await r.json()).current:null).catch(()=>null);
+      cached={forecast,until:now+15*60000};forecasts.set(key,cached);
+    }
+    const report=await cached.forecast;
+    if(!Number.isFinite(report?.time)||Math.abs(now-report.time*1000)>3600000||!Number.isFinite(report.temperature_2m))return;
+    const t=Math.round(report.temperature_2m),code=report.weather_code;
+    const advice=code>=95?['Аянгатай байна. Болгоомжтой яваарай ⛈️','Thunderstorms. Take care ⛈️']:
+      (code>=71&&code<=77||code===85||code===86)?['Цас орж байна. Дулаахан хувцаслаарай ❄️','It’s snowing. Bundle up ❄️']:
+      (code>=51&&code<=67||code>=80&&code<=82)?['Бороотой байна. Шүхрээ аваарай ☔','Rainy out. Take an umbrella ☔']:
+      t<6?['Хүйтэн байна шүү, дулаахан хувцаслаарай 🧣','It’s cold. Bundle up 🧣']:
+      t>=27?['Халуун байна. Усаа аваарай 💧','It’s hot. Bring water 💧']:
+      report.wind_speed_10m>=30?['Салхитай байна. Хүрмээ аваарай 🍃','Windy out. Grab a jacket 🍃']:null;
+    if(advice)return (lang==='mn'?mn:en)+' · '+t+'°C. '+advice[lang==='mn'?0:1]+' · Open-Meteo';
+  }catch{return;}
+}
+async function composeGreeting(d,g,now){
+  const {slot,lang,day}=g,meta=d.context||{},pool=greetings[slot],texts=pool[lang];
+  const date=new Date(day*86400000).toISOString().slice(0,10);
+  const pick=(mn,en)=>lang==='mn'?mn:en;
+  const seed=d.owner+':'+slot;
+  // A coprime step walks a full pool before repeating, per delivered slot.
+  const index=(draw(seed,texts.length)+11*(d.turns?.[slot]||0))%texts.length;
+  let title=pool.title[lang],body=texts[index],url='/#today';
+  const name=meta.name;
+  if(slot===0&&meta.birthday===date.slice(5)){
+    title=pick('Төрсөн өдрийн мэнд! 🎂','Happy birthday! 🎂');
+    body=pick('Хүсэл чинь биелж, инээдээр дүүрэн өдөр байг 🥳','Wishing you laughter and a wish come true 🥳');
+    if(name)body=name+', '+body;
+    if(meta.exams?.includes(date))body+=pick(' Шалгалтад нь амжилт!',' Good luck on your exam!');
+  }else if(slot===0&&meta.exams?.includes(date)){
+    body=pick('Өнөөдрийн шалгалтад нь амжилт! Тайван уншаад нэг нэгээр нь бодоорой 🍀','Good luck on your exam today! One question at a time 🍀');
+    url='/#study';
+  }else if(meta.done===date&&slot>=2&&d.praised!==date){
+    body=pick('Өнөөдрийн бүх ажлаа дуусгачихлаа! Чамаар бахархаж байна 🏆','Everything on today’s list is done! Proud of you 🏆');
+    d.praised=date;
+  }else if(meta.pet&&now-d.updated>=2*86400000&&slot===1&&day%2===0){
+    title=meta.pet+pick(' мэнд хүргэж байна 🐾',' says hello 🐾');
+    const messages=[
+      pick('Чамайг саналаа. Зав гарвал хамт тоглох уу?','Miss you! Want to play when you have a moment?'),
+      pick('Намайг нэг илээд өгөх үү? 🐾','Got a moment for a little pat? 🐾'),
+      pick('Би энд чамайг хүлээгээд л байна. Хоёулаа жаахан тоглоё!','I’m right here. Let’s play together!'),
+      pick('Сайн уу? Өнөөдөр надад ямар өнгө зохих бол? 🎨','Hi! Which color should I wear today? 🎨')
+    ];
+    body=messages[(day/2)%messages.length];url='/#pet';
+  }else{
+    if(slot===0&&meta.city&&draw(seed+':weather:'+day,3)===0){
+      const forecast=await weather(meta.city,lang,now);
+      if(forecast&&forecast!==d.lastWeather){body=forecast;d.lastWeather=forecast;}
+    }
+    if(body===texts[index]){d.turns??={};d.turns[slot]=(d.turns[slot]||0)+1;}
+  }
+  if(name&&title===pool.title[lang]&&draw(seed+':name:'+day,3)===0)title=name+' · '+title;
+  const local=wallTime(localClock(g.zone),now);
+  const until=(day*86400000+23*3600000)-(local-now+now%60000);
+  return {title,body,url,tag:'greeting-'+day+'-'+slot,greeting:true,until};
 }
 function nextTime(list){
   let next=Infinity;
@@ -256,28 +292,33 @@ function nextTime(list){
   return next;
 }
 export async function runDue(stage=()=>{}){
-  const db=await read(),now=Date.now(),jobs=[];
+  const db=await read(),now=Date.now(),jobs=[],pending=[];
   let changed=false;
   for(const d of db.list){
     const ready=d.events.filter(([at])=>at<=now);
     const test=d.testAt&&d.testAt<=now;
+    // Enroll legacy push registrations on the server, including closed apps.
+    if(d.greeting!==null&&d.greeting?.version!==2&&now-d.updated<90*86400000){
+      d.greeting=nextGreeting(d.greeting?.zone||'Asia/Ulaanbaatar',d.greeting?.lang||'mn',now,d.owner);
+      changed=true;
+    }
     const g=d.greeting;
     if(g&&g.at<=now){
       changed=true;
       const active=now-d.updated<90*86400000;
-      d.greeting=active?nextGreeting(g.zone,g.lang,now):undefined;
-      if(active&&now-g.at<30*60000){
-        const pool=greetings[g.slot][g.lang];
-        // Keep the same rotation on the owner's devices without storing a name.
-        const variant=(g.day+parseInt(d.owner.slice(0,4),16)+g.slot*5)%pool.length;
-        jobs.push([d,{tag:'greeting-'+g.day+'-'+g.slot,url:'/#today',body:pool[variant]},[g.at,3,g]]);
+      d.greeting=active?nextGreeting(g.zone,g.lang,now,d.owner,g):undefined;
+      const wall=wallTime(localClock(g.zone),now),minute=wall/60000%1440;
+      if(active&&now-g.at<30*60000&&Math.floor(wall/86400000)===g.day&&minute>=420&&minute<1380){
+        pending.push(Promise.resolve(g.retryPayload||composeGreeting(d,g,now)).then(payload=>{
+          jobs.push([d,payload,[g.at,3,{...g,retryPayload:payload}]]);
+        }));
       }
     }
     if(!ready.length&&!test)continue;
     changed=true;
     d.events=d.events.filter(([at])=>at>now);
     if(test){
-      if(d.testAt>now-180000)jobs.push([d,{tag:'test',url:'/?world=inbox#world',body:'Туршилтын мэдэгдэл ирлээ ✓'},[d.testAt,2]]);
+      if(d.testAt>now-180000)jobs.push([d,{tag:'test',url:'/?world=inbox#world',body:'Туршилтын мэдэгдэл ирлээ ✓',testAt:d.testAt},[d.testAt,2]]);
       delete d.testAt;
     }
     for(const study of [0,1]){
@@ -285,6 +326,7 @@ export async function runDue(stage=()=>{}){
       if(latest)jobs.push([d,{tag:'reminder-'+latest[0]+'-'+study,url:study?'/#study':'/#today',body:study?'Хичээлийн сануулга':'Ажлын сануулга'},latest]);
     }
   }
+  await Promise.all(pending);
   stage('claim');
   if(changed)await save(db);
   const failed=[];
@@ -304,6 +346,28 @@ export async function runDue(stage=()=>{}){
     }
     await save(fresh);
     db.list=fresh.list;
+  }
+  // Separate provider acceptance from evidence of display on the device.
+  const checks=jobs.filter(([,p])=>p.testAt);
+  if(checks.length){
+    for(let attempt=0;attempt<2;attempt++){
+      try{
+        const fresh=await read();
+        let dirty=false;
+        for(const [device,payload] of checks){
+          const d=fresh.list.find(x=>x.owner===device.owner&&x.sub.endpoint===device.sub.endpoint);
+          if(!d||d.testResult?.at!==payload.testAt)continue;
+          d.testResult.state=failed.some(([x,entry])=>x===device&&entry[1]===2)?'failed':'accepted';
+          dirty=true;
+        }
+        if(dirty)await save(fresh);
+        db.list=fresh.list;
+        break;
+      }catch(e){
+        if(attempt===0&&e instanceof BlobPreconditionFailedError)continue;
+        console.warn('Test status unavailable',errorCode(e));break;
+      }
+    }
   }
   stage('schedule');
   const next=nextTime(db.list);
@@ -325,7 +389,7 @@ export default async function handler(req,res){
   try{
     const b=req.body||{};
     if(b.action==='tick'||b.action==='check')return await tick(token,res,b.action);
-    if(!['subscribe','send','remove','test','later'].includes(b.action))return res.status(400).end();
+    if(!['subscribe','send','remove','test','later','testStatus'].includes(b.action))return res.status(400).end();
     const uid=await auth(token);
     if(!uid)return res.status(401).end();
     const who=b.action==='send'?await target(b,token,uid):uid;
@@ -334,6 +398,12 @@ export default async function handler(req,res){
     const db=await read(),now=Date.now(),owner=digest(who);
     stage=b.action;
     const ok=()=>res.status(200).json({ok:true});
+    const origin=origins.includes(req.headers.origin)?req.headers.origin:undefined;
+    if(b.action==='testStatus'){
+      const device=db.list.find(d=>d.owner===owner&&d.sub.endpoint===b.endpoint);
+      if(!device)return res.status(410).end();
+      return res.status(200).json({ok:true,result:device.testResult||null});
+    }
     if(b.action==='subscribe'){
       if(!validSub(b.sub)||!Array.isArray(b.events)||b.events.length>200||
         b.events.some(pair=>!Array.isArray(pair)||pair.length!==2||!Number.isSafeInteger(pair[0])||![0,1].includes(pair[1])||Math.abs(pair[0]-now)>16*86400000))return res.status(400).end();
@@ -341,8 +411,9 @@ export default async function handler(req,res){
       const prev=db.list.find(d=>d.sub.endpoint===sub.endpoint);
       if(prev&&prev.owner!==owner)return res.status(409).end();
       const events=b.events.filter(([at])=>at>now).sort((a,b)=>a[0]-b[0]);
+      const context=greetingContext(b.context,req.headers)??prev?.context;
       let greeting;
-      try{greeting=greetingConfig(b.greeting,prev?.greeting,now);}
+      try{greeting=greetingConfig(b.greeting,prev?.greeting,now,owner);}
       catch{return res.status(400).end();}
       const result=async()=>{
         let queued=true;
@@ -350,10 +421,10 @@ export default async function handler(req,res){
         catch(e){queued=false;console.error('Reminder scheduling failed',e.name);}
         return res.status(200).json({ok:true,queued,count:events.length,greetingAt:greeting?.at||null});
       };
-      if(prev&&JSON.stringify(prev.greeting)===JSON.stringify(greeting)&&JSON.stringify(prev.events)===JSON.stringify(events)&&now-prev.updated<86400000)return result();
+      if(prev&&JSON.stringify(context)===JSON.stringify(prev.context)&&(!origin||origin===prev.origin)&&JSON.stringify(prev.sub.keys)===JSON.stringify(sub.keys)&&JSON.stringify(prev.greeting)===JSON.stringify(greeting)&&JSON.stringify(prev.events)===JSON.stringify(events)&&now-prev.updated<86400000)return result();
       db.list=db.list.filter(d=>d.sub.endpoint!==sub.endpoint&&now-d.updated<90*86400000);
       if(db.list.filter(d=>d.owner===owner).length>=6||db.list.length>=300)return res.status(429).end();
-      db.list.push({...prev,owner,sub,events,greeting,updated:now,seen:prev?.seen||{}});
+      db.list.push({...prev,owner,context,origin:origin||prev?.origin,sub,events,greeting,updated:now,seen:prev?.seen||{}});
       await save(db);return result();
     }
     if(b.action==='remove'){
@@ -363,7 +434,9 @@ export default async function handler(req,res){
       const device=db.list.find(d=>d.owner===owner&&d.sub.endpoint===b.endpoint);
       if(!device)return res.status(410).end();
       if(now-(device.lastTest||0)<30000)return res.status(429).end();
+      if(origin)device.origin=origin;
       device.testAt=now+20000;device.lastTest=now;
+      device.testResult={at:device.testAt,state:'scheduled'};
       await save(db);
       await wake(device.testAt,now);
       return res.status(200).json({ok:true,at:device.testAt});
@@ -374,12 +447,13 @@ export default async function handler(req,res){
     const devices=db.list.filter(d=>d.owner===owner&&(!test||!b.endpoint||d.sub.endpoint===b.endpoint)&&now-d.updated<90*86400000&&now-(d.seen[mark]||0)>(test?12000:120000)&&(test||b.kind==='call'||now-(d.last||0)>1500));
     if(!devices.length)return test?res.status(429).end():ok();
     for(const d of devices){
+      if(test&&origin&&b.endpoint===d.sub.endpoint)d.origin=origin;
       d.seen=Object.fromEntries(Object.entries(d.seen).filter(([,at])=>at>now-120000));
       d.seen[mark]=now;d.last=now;
     }
     await save(db);
     const world=['post','invite'].includes(b.kind);
-    const payload=test?{body:'Туршилтын мэдэгдэл ирлээ',tag:'test',url:'/?world=inbox#world'}:{
+    const payload=test?{body:'Туршилтын мэдэгдэл ирлээ',tag:'test',testAt:now,url:'/?world=inbox#world'}:{
       body:titles[b.kind],tag:'temuul-'+b.kind+'-'+b.id,call:b.kind==='call',url:world?'/?world='+(b.kind==='invite'?'arena':'social')+'&friend='+b.id+'#world':'/?call='+b.id+'#connections'};
     const sent=await Promise.all(devices.map(d=>deliver(d,payload)));
     if(devices.some(d=>d.expired)){

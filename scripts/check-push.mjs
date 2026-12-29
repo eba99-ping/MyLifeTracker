@@ -1,3 +1,4 @@
+import {greetings} from '../greetings.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -5,7 +6,7 @@ import {createHash} from 'node:crypto';
 const src=fs.readFileSync('api/push.js','utf8').replace(/^import .*;$/gm,'').replace('export default async function','async function').replace('export async function','async function');
 let list=[],deliveries=[],actor='b',eventSender='a',status='active';
 const queued=[];
-const ctx=vm.createContext({console,BlobPreconditionFailedError:class extends Error{},Queue:class{async send(topic,body,options){queued.push({topic,body,options});}},URL,Date,AbortSignal,Response,createHash,process:{env:{TEMUUL_PUSH_KEYS:'{}',BLOB_READ_WRITE_TOKEN:'mock'}},
+const ctx=vm.createContext({console,greetings,BlobPreconditionFailedError:class extends Error{},Queue:class{async send(topic,body,options){queued.push({topic,body,options});}},URL,Date,AbortSignal,Response,createHash,process:{env:{TEMUUL_PUSH_KEYS:'{}',BLOB_READ_WRITE_TOKEN:'mock'}},
   get:async()=>({statusCode:200,stream:JSON.stringify(list),blob:{etag:'tag'}}),
   put:async(_,body)=>{list=JSON.parse(body);},createRemoteJWKSet:()=>({}),
   jwtVerify:async()=>({payload:{workflow_ref:'eba99-ping/MyLifeTracker/.github/workflows/reminders.yml@refs/heads/main',event_name:'schedule'}}),
@@ -15,9 +16,10 @@ const ctx=vm.createContext({console,BlobPreconditionFailedError:class extends Er
     {members:{arrayValue:{values:['a','b'].map(stringValue=>({stringValue}))}},status:{stringValue:status}}}})
 });
 vm.runInContext(src,ctx);
+let result;
 async function run(body,auth=true){
-  const res={setHeader(){},status(n){this.code=n;return this;},json(){},end(){}};
-  await ctx.handler({body,method:'POST',headers:{authorization:auth?'Bearer '+'a'.repeat(100):''}},res);
+  const res={setHeader(){},status(n){this.code=n;return this;},json(value){result=value;},end(){}};
+  await ctx.handler({body,method:'POST',headers:{origin:'https://my-life-tracker-seven.vercel.app',authorization:auth?'Bearer '+'a'.repeat(100):''}},res);
   return res.code;
 }
 const sub={endpoint:'https://web.push.apple.com/test',keys:{auth:'a'.repeat(22),p256dh:'b'.repeat(87)}};
@@ -26,6 +28,7 @@ assert.equal(await run(reg,false),401);
 assert.equal(await run({...reg,sub:{...sub,endpoint:'https://example.com/'}}),400);
 assert.equal(await run(reg),200);
 assert.equal(queued.length,1);assert.equal(queued[0].topic,'temuul-reminders');
+assert.equal(list[0].greeting.version,2);
 assert(!JSON.stringify(queued).includes(sub.endpoint));
 assert.equal(await run({action:'later',endpoint:sub.endpoint}),200);
 assert.equal(queued.at(-1).options.delaySeconds,20);
@@ -41,11 +44,16 @@ assert(!JSON.stringify(deliveries).includes('secret text'));
 list[0].events[0][0]=Date.now()-100;
 assert.equal(await run({action:'tick'}),200);await run({action:'tick'});
 assert.equal(deliveries.length,2);assert.equal(deliveries[1].url,'/#study');
-list[0].testAt=Date.now()-100;
+list[0].testAt=Date.now()-100;list[0].testResult.at=list[0].testAt;
 await ctx.runDue();await ctx.runDue();assert.equal(deliveries.length,3);
 assert.equal(deliveries.at(-1).tag,'test');
 assert.equal(deliveries.at(-1).url,'/?world=inbox#world');
+assert.equal(await run({action:'testStatus',endpoint:sub.endpoint}),410);
 actor='b';
+assert.equal(await run({action:'testStatus',endpoint:sub.endpoint}),200);
+assert.equal(result.result.state,'accepted');
+assert.equal(deliveries.at(-1).web_push,8030);
+assert.equal(deliveries.at(-1).notification.navigate,'https://my-life-tracker-seven.vercel.app/?world=inbox#world');
 assert.equal(await run({action:'test',endpoint:sub.endpoint}),200);
 assert.equal(deliveries.at(-1).url,'/?world=inbox#world');
 assert.equal(await run({action:'test',endpoint:sub.endpoint}),429);
@@ -62,32 +70,47 @@ const subscribe=(config)=>run({...reg,events:[],greeting:config});
 assert.equal(await subscribe({zone:'invalid/zone',lang:'en'}),400);
 assert.equal(await subscribe({...greeting,enabled:'false'}),400);
 assert.equal(await subscribe(greeting),200);
-const slot=()=>new Date(list[0].greeting.at).toISOString();
-assert.equal(slot(),'2026-09-02T00:00:00.000Z');
-assert.equal(queued.at(-1).options.delaySeconds,600);
-assert.equal(await subscribe(undefined),200);
 const first=deliveries.length;
-for(const [n,iso] of ['05','14'].entries()){
-  now=list[0].greeting.at;
-  await ctx.runDue();await ctx.runDue();
-  assert.equal(deliveries.length,first+n+1);
-  assert.match(deliveries.at(-1).body,/[А-Яа-я]/);
-  assert.equal(slot(),'2026-09-02T'+iso+':00:00.000Z');
+const stamp=()=>list[0].greeting.at;
+const start=stamp();
+assert.equal(list[0].greeting.slot,0);
+assert.equal(await subscribe(undefined),200);
+assert.equal(stamp(),start);
+assert.equal(queued.at(-1).options.delaySeconds,(start-now)/1000);
+const counts=new Set(),times=new Set(),users=new Set();
+for(let n=0;n<365;n++){
+  const slots=ctx.dailySlots('fixed',21000+n);
+  counts.add(slots.length);
+  assert.deepEqual(slots,ctx.dailySlots('fixed',21000+n));
+  assert(slots.length===3||slots.length===4);
+  assert.equal(slots[0].slot,0);assert.equal(slots[1].slot,1);assert.equal(slots.at(-1).slot,4);
+  times.add(slots[0].minute);
+  users.add(ctx.dailySlots('owner-'+n,21000)[0].minute);
+  for(const item of slots){
+    const bounds=greetings[item.slot];
+    assert(item.minute>=bounds.start&&item.minute<bounds.end&&item.minute>=420&&item.minute<1380);
+  }
 }
-now=list[0].greeting.at;
-await ctx.runDue();
-assert.equal(slot(),'2026-09-03T00:00:00.000Z');
-assert.equal(deliveries.length,first+3);
-now=list[0].greeting.at;
-await ctx.runDue();
+assert.deepEqual([...counts].sort(),[3,4]);assert(times.size>90&&users.size>90);
+const firstDay=list[0].greeting.day;
+while(list[0].greeting.day===firstDay){
+  const g=list[0].greeting;
+  now=g.at;await ctx.runDue();
+  const sent=deliveries.length;
+  await ctx.runDue();assert.equal(deliveries.length,sent);
+  assert(stamp()>now);
+  const payload=deliveries.at(-1);
+  assert.match(payload.body,/[А-Яа-я]/);
+  assert.equal(payload.notification.title,greetings[g.slot].title.mn);
+  assert.equal(payload.notification.navigate,'https://my-life-tracker-seven.vercel.app/#today');
+}
+assert([3,4].includes(deliveries.length-first));
+now=stamp();await ctx.runDue();
 assert.notEqual(deliveries.at(-1).body,deliveries[first].body);
 const count=deliveries.length;
-now=list[0].greeting.at+31*60000;
-await ctx.runDue();
-assert.equal(deliveries.length,count);
-assert.equal(slot(),'2026-09-03T14:00:00.000Z');
+now=stamp()+31*60000;await ctx.runDue();assert.equal(deliveries.length,count);
 await subscribe({...greeting,lang:'en'});
-now=list[0].greeting.at;
+now=stamp();
 const send=ctx.sendNotification;
 ctx.sendNotification=async()=>{throw Object.assign(new Error(),{statusCode:503});};
 await ctx.runDue();
@@ -101,23 +124,43 @@ assert.equal(list[0].greeting,null);
 now+=86400000;await ctx.runDue();
 assert.equal(deliveries.length,count+1);
 await subscribe({...greeting,enabled:true});
-assert.equal(slot(),'2026-09-05T00:00:00.000Z');
 await subscribe({...greeting,zone:'Asia/Kathmandu'});
-assert.equal(slot(),'2026-09-04T16:15:00.000Z');
-for(const [start,due] of [['2026-03-08T04:00Z','2026-03-08T12:00Z'],['2026-11-01T03:00Z','2026-11-01T13:00Z']]){
-  assert.equal(ctx.nextGreeting('America/New_York','en',Date.parse(start)).at,Date.parse(due));
+assert.equal(list[0].greeting.zone,'Asia/Kathmandu');
+for(const start of ['2026-03-08T04:00Z','2026-11-01T03:00Z']){
+  const g=ctx.nextGreeting('America/New_York','en',Date.parse(start));
+  const local=ctx.wallTime(ctx.localClock(g.zone),g.at);
+  assert.equal(local/60000%1440,ctx.dailySlots('',g.day)[0].minute);
 }
+delete list[0].greeting;
+await ctx.runDue();
+assert.equal(list[0].greeting.version,2);
+assert.equal(list[0].greeting.zone,'Asia/Ulaanbaatar');
+const base={owner:'hash',updated:now,context:{name:'Бат',pet:'Nomi'}};
+const date='2026-09-02',day=Date.parse(date)/86400000;
+const fixture={day,slot:0,zone:'Asia/Ulaanbaatar',lang:'mn'};
+async function make(slot,fields,age=0){
+  return ctx.composeGreeting({...base,updated:now-age,context:{...base.context,...fields}},{...fixture,slot},now);
+}
+assert.match((await make(0,{birthday:'09-02'})).title,/Төрсөн/);
+assert.match((await make(0,{exams:[date]})).body,/шалгалт/);
+assert.match((await make(4,{done:date})).body,/дуусга/);
+assert.equal((await make(1,{},3*86400000)).url,'/#pet');
+assert.equal(ctx.greetingContext({name:'someone@example.com',exams:['secret']},{}).name,'');
+assert.equal(ctx.greetingContext({},{}).city,'');
+const oldFetch=ctx.fetch;
+ctx.fetch=async()=>({ok:true,json:async()=>({current:{time:now/1000,temperature_2m:-4,weather_code:0}})});
+assert.match(await ctx.weather('ulaanbaatar','mn',now),/дулаахан/);
+assert.equal(await ctx.weather('ulaanbaatar','mn',now+7200000),undefined);
+ctx.fetch=oldFetch;
 await run({action:'remove',endpoint:sub.endpoint});
 assert.equal(list.length,0);
-console.log('PASS: recurring greetings, stale slots, retries, opt-out, translation, travel and DST');
-
-const pools=vm.runInContext('greetings',ctx);
+console.log('PASS: 365 days, random slots, recurring greetings, migration, retries, contexts, opt-out, travel and DST');
 for(const lang of ['mn','en']){
-  const all=pools.flatMap(slot=>slot[lang]);
-  assert.equal(new Set(all).size,36);
+  const all=greetings.flatMap(slot=>slot[lang]);
+  assert.equal(new Set(all).size,210);
   assert(all.every(text=>text.length>0&&text.length<100));
 }
-assert(pools[0].mn.some(text=>text.includes('дулаахан хувцаслаарай')));
+assert(greetings[0].mn.some(text=>text.includes('дулаахан хувцаслаарай')));
 assert(!fs.readFileSync('world.js','utf8').includes('greetingCard'));
 console.log('PASS: automatic, setup-free greetings in both languages');
 
@@ -153,3 +196,25 @@ ctx.get=async()=>({statusCode:200,stream:'[]',blob:{etag:'W/"123"'}});
 await assert.rejects(()=>ctx.read(),/ETag/);
 assert.equal(serial,committed);
 console.log('PASS: full-size registry, immediate and delayed push, stale-write protection');
+
+// A push can run with no open pages. It still needs to be visible.
+const listeners={},shown=[],stored=[];
+const worker=vm.createContext({
+  self:{addEventListener:(name,fn)=>listeners[name]=fn,registration:{showNotification:async(title,data)=>shown.push({title,data})}},
+  caches:{open:async()=>({put:async(_,res)=>stored.push(await res.json())})},
+  clients:{matchAll:async()=>[]},URL,Response
+});
+vm.runInContext(fs.readFileSync('sw.js','utf8'),worker);
+async function receive(payload){
+  let done;listeners.push({data:{json:()=>payload},waitUntil:p=>{done=p;}});await done;
+}
+await receive(deliveries.find(p=>p.testAt));
+assert.equal(stored.length,1);
+const sample=deliveries.find(p=>p.greeting);
+await receive(sample);
+assert.equal(shown.at(-1).title,sample.notification.title);
+assert.equal(shown.at(-1).data.body,sample.body);
+assert.equal(shown.length,2);
+await receive({url:'https://example.org/elsewhere',body:'x'});
+assert.equal(shown.at(-1).data.data.url,'/#today');
+console.log('PASS: push presentation with no window, local test receipt and safe navigation');

@@ -1,10 +1,11 @@
 # Тэмүүл v2.4 test checklist
 
-### Daily greetings (v3.1.1)
+### Daily greetings (v3.2.0)
 
-- Open an existing signed-in installation with push enabled. Verify automatic enrollment with no setup card or extra permission prompt. Verify the three slots with the app closed.
-- Check that previous greeting opt-outs are preserved. Verify language changes and the main Push switch.
-- Run npm run check for mock clock, cancellation, resubscription, retry and time-zone coverage.
+- Run npm run check to verify randomized scheduling across a year, quiet hours, local time zones, special dates, opt-outs and authenticated delivery status.
+- Confirm a signed-in, already subscribed device receives greetings with the app closed. Test a fresh permission grant and opt-out separately. Test an iPhone Home Screen app with the screen locked.
+- Check the optional month and day field with 02-29, an invalid date, and blank. Verify English and Mongolian copy, offline behavior, and origin-specific tap destinations.
+- Check chat replies and retry with network errors. No production account data is needed for automated tests.
 
 ## Little Games v2.5
 
