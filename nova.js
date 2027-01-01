@@ -112,7 +112,7 @@ globalThis.TemuulNova=(()=>{
     }
     page.append($('.quick-launch'));
     page.insertBefore(by('eveningReview'),$('.quick-launch'));
-    let hold,ignore=0;
+    let hold,ignore=0,target;
     grid.addEventListener('contextmenu',e=>{if(editing||hold)e.preventDefault()});
     grid.addEventListener('pointerdown',e=>{
       if(!e.isPrimary||e.button!==0)return;
@@ -129,9 +129,15 @@ globalThis.TemuulNova=(()=>{
       if(!drag)return;
       if(e.clientY<80||e.clientY>innerHeight-95)scrollBy({top:e.clientY<80?-18:18,behavior:'instant'});
       const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-widget]');
-      if(hit&&hit!==drag)move(drag.dataset.widget,order().indexOf(hit.dataset.widget));
+      if(target!==hit){target?.classList.remove('n-target');target=hit;if(target!==drag)target?.classList.add('n-target')}
     });
-    const end=()=>{clearTimeout(hold?.t);hold=null;drag?.classList.remove('dragging');drag=null};
+    const end=e=>{
+      clearTimeout(hold?.t);hold=null;
+      const item=drag?.dataset.widget,over=target?.dataset.widget;
+      drag?.classList.remove('dragging');target?.classList.remove('n-target');
+      drag=target=null;
+      if(item&&over&&e.type==='pointerup')move(item,order().indexOf(over));
+    };
     for(const ev of ['pointerup','pointercancel','lostpointercapture'])grid.addEventListener(ev,end);
     grid.addEventListener('click',e=>{
       if(Date.now()<ignore){e.stopPropagation();e.preventDefault();return}
@@ -206,9 +212,9 @@ globalThis.TemuulNova=(()=>{
         </svg><b>${ctx.esc(pet.name)}</b>`;
         const rocket=by('launchRocketButton');if(rocket)rocket.innerHTML=rocket.innerHTML.replace(/<span[\s\S]*$/,'')+'<span>'+art+'</span>';
       }
-      $('.horizon').innerHTML=mini(p);
+      $('.horizon').innerHTML=mini(s.verified&&s.session.active?p:{trees:0,house:0,theme:'auto'});
     }
-    if(!s.session.active||!s.verified)return;
+    if(!s.session.active||!s.verified){document.querySelectorAll('.n-portrait').forEach(el=>el.remove());return;}
     for(const id of ['profileHeaderName','aiPageTitle']){
       const target=by(id);
       if(!target?.parentElement)continue;
@@ -235,7 +241,8 @@ globalThis.TemuulNova=(()=>{
     by('importTable').textContent=T('Хуваарийн зураг оруулах','Import timetable photo');
     by('islandTitle').textContent=title('island');
     if(s.session.active&&s.verified)globalThis.Festival?.update(s,p,active);
-    if(active!=='island'||!scope||!s.verified)return;
+    if(active!=='island'||!scope)return;
+    if(!s.verified){by('islandMount').textContent=T('Бүртгэлийг шалгаж байна…','Checking account…');return}
     const params={p,pet:s.pet,change,mini,petSvg,ctx};
     if(view){view.update(params);return}
     const gen=++sceneGen;

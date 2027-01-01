@@ -3276,7 +3276,35 @@
       document.body.style.overflow = '';
     }
 
+    // Preserve unsynced work on shared devices. Never merge a previous account's
+    // tracker into a different Firebase identity.
+    function switchTrackerOwner(next){
+      const owner=cloudMeta.uid||session.firebaseUid||'device';
+      if(owner===next){if(next!=='device'&&!cloudMeta.uid){cloudMeta.uid=next;persistCloudMeta()}return;}
+      const slot=id=>'temuul.account.v4.'+id;
+      const keys=[KEY,PROFILE_KEY,PET_KEY,QUEST_KEY,FOCUS_KEY,CLOUD_META_KEY,REMINDER_KEY];
+      const snapshot=()=>Object.fromEntries(keys.map(k=>[k,readJSON(k)]));
+      const previous=snapshot(),saved=readJSON(slot(next));
+      if(owner==='device'&&!saved&&!session.wasCloud){
+        cloudMeta.uid=next;persistCloudMeta();return;
+      }
+      // If there is no room, fail closed with the original keys still intact.
+      localStorage.setItem(slot(owner),JSON.stringify(previous));
+      const data=saved||{};
+      clearTimeout(saveTimer);clearTimeout(cloudSyncTimer);
+      ++editGeneration;pendingAiRequest=null;$('#aiInput').value='';
+      $('#aiError').hidden=true;selectedJournal=today();
+      cloudMeta={...defaultCloudMeta(),...(data[CLOUD_META_KEY]||{}),uid:next==='device'?'':next};
+      profile={...defaultProfile(),...(data[PROFILE_KEY]||{})};
+      reminderState=data[REMINDER_KEY]||defaultReminderState();
+      applyCloudPayload({state:data[KEY]||initialState(),profile,pet:data[PET_KEY]||defaultPetState(),
+        quests:data[QUEST_KEY]||defaultQuestState(),focus:data[FOCUS_KEY]||defaultFocusState()},null);
+      saveReminders();
+      renderPet();renderReminder();
+    }
+
     function activateDeviceMode({name='',email=''}={}){
+      switchTrackerOwner('device');
       if(name.trim()) profile.name = name.trim();
       if(email.trim()) profile.email = email.trim();
 
@@ -3640,11 +3668,12 @@
       return 'Cloud sync амжилтгүй · local data хадгалагдсан';
     }
     async function flushCloudSync({manual=false}={}){
-      if(cloudSyncBusy || !firebaseCurrentUser || session.mode!=='cloud') return;
+      if(cloudSyncBusy || !firebaseCurrentUser || session.mode!=='cloud'||session.firebaseUid!==firebaseCurrentUser.uid||cloudMeta.uid!==firebaseCurrentUser.uid) return;
       cloudSyncBusy = true;cloudLastError='';renderCloudSyncStatus();
       try{
         const fb = await initFirebaseAuth();
         const user = firebaseCurrentUser;
+        if(!user||session.firebaseUid!==user.uid||cloudMeta.uid!==user.uid)return;
         const ref = fb.doc(fb.db,'users',user.uid,'data','tracker');
         const local = buildCloudPayload(),sentGeneration=editGeneration;
         if(new TextEncoder().encode(JSON.stringify(local)).length>850000){
@@ -3693,6 +3722,9 @@
     function syncFirebaseUserToProfile(user){
       if(!user) return;
 
+      const returning=cloudMeta.uid!==user.uid;
+      switchTrackerOwner(user.uid);
+      session.wasCloud=true;
       firebaseCurrentUser = user;
       const profileBeforeAuth = JSON.stringify(profile);
 
@@ -3720,7 +3752,7 @@
       }
 
       profile.authMode = 'cloud';
-      if(JSON.stringify(profile)!==profileBeforeAuth) profile.updatedAt = Date.now();
+      if(!returning&&JSON.stringify(profile)!==profileBeforeAuth) profile.updatedAt = Date.now();
 
       session.active = true;
       session.mode = 'cloud';
@@ -3769,7 +3801,12 @@
             firebaseCurrentUser = user || null;
 
             if(user){
-              syncFirebaseUserToProfile(user);
+              try{syncFirebaseUserToProfile(user)}catch(error){
+                firebaseCurrentUser=null;
+                showAuthScreen();setAuthError(tr('Бүртгэл солиход хадгалах зай хүрэлцсэнгүй.','Unable to switch accounts. Check device storage.'));
+                if(first){first=false;resolve()}
+                return;
+              }
               hideAuthScreen();
               initializeCloudSync(user);
             }else if(session.active && session.mode === 'device'){
@@ -4012,7 +4049,7 @@
         const day=new Date('2000-'+birthday+'T00:00:00Z');
         if(!Number.isFinite(+day)||day.toISOString().slice(5,10)!==birthday)return toast('Сар, өдрөө шалгаарай. Жишээ нь 09-26');
       }
-      profile.birthday=birthday;
+      profile.birthday=birthday;globalThis.TemuulNova?.queue();
       profile.name = name;
       profile.handle = handle.slice(0,31);
 
@@ -4210,6 +4247,7 @@ version:11,
       cloudSyncBusy = false;
       cloudLastError = '';
       session.active = false;
+      session.wasCloud ||= session.mode==='cloud';
       session.mode = 'device';
       session.provider = '';
       session.firebaseUid = '';
@@ -4729,6 +4767,7 @@ version:11,
       const title = $('#journalTitle').value.trim();
       const body = $('#journalBody').value;
       const old = journalEntry(selectedJournal);
+      if(old&&old.title===title&&old.body===body&&old.mood===selectedJournalMood)return;
 
       if(title || body.trim() || selectedJournalMood){
         state.journal[selectedJournal] = {
@@ -5554,8 +5593,10 @@ version:11,
       if(!retry){state.chat.push({role:'user',text:request.image?'▧ '+text:text});$('#aiInput').value='';save();renderChat();}
       try{
         const reply=await callAI(request.text,{history:request.history,image:request.image});
+        if(pendingAiRequest!==request)return;
         state.chat.push({role:'ai',text:reply});pendingAiRequest=null;
       }catch(error){
+        if(pendingAiRequest!==request)return;
         $('#aiErrorText').textContent=error.message||'AI түр хариу өгөхгүй байна.';
         $('#aiError').hidden=false;
       }finally{

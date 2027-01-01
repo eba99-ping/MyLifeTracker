@@ -85,4 +85,3 @@ const sw=fs.readFileSync('sw.js','utf8');
 const shell=vm.runInNewContext(sw.match(/const APP_SHELL = (\[.*?\]);/)[1]);
 for(const asset of shell)if(asset!=='/')assert(fs.existsSync(asset.slice(1).split('?')[0]),asset);
 console.log('PASS: all '+shell.length+' offline shell paths exist');
-

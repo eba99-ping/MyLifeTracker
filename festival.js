@@ -1,5 +1,5 @@
 globalThis.Festival=(()=>{
-  let api,set,s,p,me='',generation=0,book=null,last=0,error=false,busy=false,eventKey='',page='',localDay='',localEvents=[],chosen='',art='',cal;
+  let api,set,s,p,me='',generation=0,book=null,last=0,error=false,busy=false,eventKey='',page='',localDay='',localEvents=[],chosen='',cal;
   const T=(a,b)=>api.tr(a,b),root=()=>document.getElementById('festival');
   const labels={birthday:['Төрсөн өдрийн мэнд!','Happy birthday!'],newyear:['Шинэ жилийн мэнд!','Happy New Year!'],naadam:['Сайхан наадаарай!','Happy Naadam!'],lunar:['Сар шинэдээ сайхан шинэлээрэй!','Happy Tsagaan Sar!'],hundred:['100 өдрийн од','100-day star'],rose:['Сарнай','Rose'],moon:['Сар','Moon'],leaf:['Навч','Leaf']};
   const name=k=>T(...labels[k]);
@@ -26,6 +26,7 @@ globalThis.Festival=(()=>{
     bar.innerHTML=icon(key)+api.esc((key==='birthday'?s.profile.name+' · ':'')+name(key))+'<span id="n-count"></span>';
     document.querySelector('.n-controls').before(bar);
     const party=document.createElement('div');party.className='n-party';party.setAttribute('aria-hidden','true');
+    if(key==='birthday')bar.insertAdjacentHTML('afterbegin','<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path fill="#ed879c" d="M3 14h26v14H3z"/><path fill="#fff3d4" d="M3 14h26v6l-6-2-7 3-7-3-6 2Z"/><path stroke="#8956d9" stroke-width="2" d="M16 14V8"/><path fill="#f9ad42" d="M16 2Q10 9 16 9 21 9 16 2"/></svg>');
     party.innerHTML=Array.from({length:36},(_,i)=>'<i style="left:'+(i*47%100)+'%;--delay:-'+(i*.51)+'s;--tone:'+['#ab86ff','#ffc084','#66cbb6'][i%3]+'"></i>').join('');
     document.body.append(party);
   }
@@ -47,7 +48,7 @@ globalThis.Festival=(()=>{
   }
   function apply(b){
     book=b;api.prizes(Object.fromEntries(Object.entries(b.prizes).filter(([id])=>!id.startsWith('gift-'))));
-    if(b.days===100&&!localEvents.includes('hundred')&&!localStorage.getItem('100.'+me)){
+    if(b.days===100&&!document.body.classList.contains('is-booting')&&!localStorage.getItem('100.'+me)){
       localStorage.setItem('100.'+me,'1');unbox('hundred');
     }
   }
@@ -95,7 +96,8 @@ globalThis.Festival=(()=>{
         document.dispatchEvent(new CustomEvent('nova:visit',{detail:scene}));
       }
       if(k==='send'){
-        const {gift}=await request('send',{friend,item:id});api.toast(T('Өнөөдрийн бэлэг · ','Today’s gift · ')+name(gift.item));apply(await request('status'));
+        const {gift}=await request('send',{friend,item:id});
+        const flying=document.createElement('span');flying.className='n-delivery';flying.innerHTML=icon(gift.item);document.body.append(flying);setTimeout(()=>flying.remove(),1400);api.toast(T('Өнөөдрийн бэлэг · ','Today’s gift · ')+name(gift.item));apply(await request('status'));
       }
       if(k==='open'){
         const b=await request('open',{id});apply(b);
@@ -116,6 +118,7 @@ globalThis.Festival=(()=>{
     if(localDay!==current.date)last=0;
     localDay=current.date;localEvents=current.feasts;
     celebrate();costume();requestAnimationFrame(costume);
+    if(me&&book?.days===100&&!document.body.classList.contains('is-booting')&&!localStorage.getItem('100.'+me)){localStorage.setItem('100.'+me,'1');unbox('hundred')}
     if(Date.now()-last>(active==='island'?60000:3600000))status();
     draw();
   }

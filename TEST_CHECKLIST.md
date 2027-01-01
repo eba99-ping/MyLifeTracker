@@ -1,5 +1,14 @@
 ## 4.0.0 preview
 
+Automated and browser checks performed on an isolated profile
+- [x] Baseline and v4 npm run check, npm run check:functions.
+- [x] Motion and reduced-motion two-tap intro, EN/dark, MN/light, iPhone-sized first task.
+- [x] Task → island progress, edit mode reorder, offline reload with island, roof and widget persistence.
+- [x] Timetable manual draft, conflict, cancel, reload. Gemini response tests use fixtures.
+- [x] Gift send/open races, inactive friend and revoke use isolated mocks. Account switch uses local fixtures.
+
+Remaining release checks
+
 - [ ] Verify both taps, keyboard, reduced motion, offline cold start and no replay on tab changes.
 - [ ] Reorder, resize, remove, restore, reset, relaunch. Inspect the first task at 390×844.
 - [ ] Complete a task twice, rotate island, decorate, visit, revoke, retry a gift, open concurrently.
