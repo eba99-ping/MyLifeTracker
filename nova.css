@@ -232,3 +232,54 @@ button.n-tile{cursor:pointer;min-height:84px}
 @keyframes pulse-sleep{50%{transform:scaleY(.92)}}
 .n-walker.asleep:before{content:'z Z';position:absolute;top:-7px;right:-4px;color:white;font-weight:750;text-shadow:0 1px 4px #453381}
 @media(prefers-reduced-motion:reduce){.n-delivery,.n-walker.asleep .pixel-body{animation:none}}
+/* Tools: quick destinations, then compact rows with current account stats. */
+body.tools-open .n-party{display:none}
+#page-tools .tools-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+#page-tools .tools-heading h2{font-size:clamp(22px,3.7vw,30px);line-height:1.2;letter-spacing:-.035em;margin:0}
+#page-tools .w-link{margin:0;padding:9px 12px;min-height:40px}
+#page-tools .tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 14px}
+.tools-shortcuts{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#page-tools .tool-card{
+  display:grid;min-width:0;min-height:0;width:100%;align-items:center;justify-content:normal;
+  border:1px solid var(--line);border-radius:17px;color:var(--ink);background:var(--surface);
+  box-shadow:0 2px 10px #312c6f06;cursor:pointer;line-height:1.3;scroll-margin-block:12px calc(110px + env(safe-area-inset-bottom))
+}
+#page-tools .tool-card b{font-size:15px;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
+#page-tools .tool-card-icon{--accent:var(--brand);width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--accent);margin:0;background:color-mix(in srgb,var(--accent) 13%,var(--surface))}
+#page-tools :is([data-open-tool=study],[data-open-tool=money],[data-open-tool=habits]) .tool-card-icon{--accent:light-dark(#127e70,#6ed8bf)}
+#page-tools :is([data-open-tool=games],[data-open-tool=journal],[data-open-tool=goals]) .tool-card-icon{--accent:light-dark(#ac571c,#ffb47b)}
+#page-tools :is([data-open-tool=connections],[data-open-tool=insights]) .tool-card-icon{--accent:light-dark(#316bba,#86bcff)}
+#page-tools .tool-stat{font-size:13px;line-height:1.3;font-weight:500;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+#page-tools .tool-shortcut{justify-items:center;text-align:center;align-content:start;gap:4px;padding:16px 5px}
+#page-tools .tool-shortcut .tool-card-icon{margin-bottom:4px;width:44px;height:44px;border-radius:15px}
+#page-tools .tool-group-title{margin:12px 0 1px;font-size:14px;line-height:1.3;font-weight:650;color:var(--muted)}
+#page-tools .tool-row{grid-template-columns:auto minmax(0,1fr) minmax(0,40%) auto;gap:10px;padding:10px 14px;text-align:left}
+#page-tools .tool-row .tool-stat{text-align:right}
+#page-tools .tool-row>svg{color:var(--muted)}
+#page-tools .tool-card:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+#page-tools .tool-card:active{background:var(--brand-soft)}
+@media(hover:hover){#page-tools .tool-card:hover{border-color:var(--brand)}}
+@media(max-width:800px){
+ #page-tools .tools-grid{grid-template-columns:minmax(0,1fr);gap:7px}
+ #page-tools .tools-shortcuts{gap:7px}
+ #page-tools .tool-row{grid-template-columns:auto minmax(0,1fr) minmax(0,36%) auto;gap:7px;padding:9px 11px}
+ #page-tools .tool-card-icon{width:34px;height:34px;border-radius:11px}
+ #page-tools .tool-card b{font-size:14px}
+ #page-tools .tool-shortcut{padding:12px 3px}
+ #page-tools .tool-shortcut .tool-card-icon{width:39px;height:39px;margin-bottom:2px}
+ #page-tools .tool-stat{font-size:12px}
+ #page-tools .tool-group-title{margin-top:10px;font-size:13px}
+ #page-tools .tool-shortcut .tool-stat{font-size:11px}
+}
+@media(max-width:370px){
+ #page-tools .tool-row{grid-template-columns:auto minmax(0,1fr) auto;column-gap:11px;row-gap:2px;padding:8px 12px}
+ #page-tools .tool-row .tool-card-icon{grid-row:1/3}
+ #page-tools .tool-row>svg{grid-column:3;grid-row:1/3}
+ #page-tools .tool-row .tool-stat{grid-column:2;text-align:left}
+ #page-tools .tool-shortcut b{font-size:13px}
+}
+@media(min-width:1400px){
+ body .nav{top:auto;left:50%;transform:translateX(-50%)}
+ body .app{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+ body .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
+}

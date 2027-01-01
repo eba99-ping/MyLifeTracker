@@ -3,6 +3,7 @@ globalThis.TemuulLocale = (() => {
   let language='mn';
   try{if(localStorage.getItem(key)==='en')language='en';}catch{}
   const english=new Map(Object.entries({
+    'Хэрэгслүүд':'Tools','Миний ертөнц':'My world','7 хоногийн тойм':'Weekly recap',
     'Тэмүүл — Personal Growth OS':'Temuul — Personal Growth OS',
     'Тэмүүл':'Temuul','Тэмүүлэл':'Temuul','ТЭМҮҮЛЭЛ':'TEMUUL',
     'Эхэлцгээе':'Let’s get started','Эхлэх':'Start','Хөөргөх':'Launch',

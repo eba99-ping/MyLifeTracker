@@ -60,6 +60,7 @@ globalThis.TemuulNova=(()=>{
   function page(name){
     if(!ctx)return;
     if(active!==name){stopScene();active=name}
+    document.body.classList.toggle('tools-open',name==='tools');
     queue();
   }
   const defaults=k=>C.widgets.indexOf(k)>4;
@@ -234,7 +235,6 @@ globalThis.TemuulNova=(()=>{
     companion(s,p);
     if(!drag)arrange();
     paint(s,p);
-    by('gamesShortcut').textContent=T('Тоглоом','Games');
     ['Today','Planner','Island','Chat','More'].forEach((en,i)=>{document.querySelectorAll('.nav button span')[i].textContent=T(['Өнөөдөр','Planner','Арал','Чат','Бусад'][i],en)});
     by('launchStart')?.querySelector('span')?.replaceChildren(T('Эхэлцгээе','Let’s begin'));
     by('launchRocketButton')?.setAttribute('aria-label',T('Хөөргөх','Launch'));

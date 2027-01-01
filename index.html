@@ -1046,68 +1046,50 @@
     </section>
 
     <section class="page" id="page-tools" aria-labelledby="toolsTitle">
-      <div class="tools-hero">
-        <h2 id="toolsTitle">Tools</h2><button class="w-link" data-world="map">✦ Миний ертөнц ↗</button>
-        <p>Хэрэгтэй зүйлээ нэг газраас нээгээрэй.</p>
+      <div class="tools-heading">
+        <h2 id="toolsTitle">Хэрэгслүүд</h2>
+        <button class="w-link" type="button" data-world="map"><span>Миний ертөнц</span> ↗</button>
       </div>
-
       <div class="tools-grid">
-        <h3 class="tool-group-title">TEMÜÜL · A NEW WORLD</h3>
-        <button class="tool-card" data-open-tool="study"><h3>Study Hub</h3></button>
-        <button class="tool-card" data-open-tool="pet"><h3>Pet</h3></button>
-        <button class="tool-card" data-open-tool="games"><h3 id="gamesShortcut">Тоглоом</h3></button>
+        <div class="tools-shortcuts">
+          <button type="button" class="tool-card tool-shortcut" data-open-tool="study"><span class="tool-card-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C9 4 6 3 2 4v14c4-1 7 0 10 2 3-2 6-3 10-2V4c-4-1-7 0-10 2v14M6 8l2 .5m8 0 2-.5"/></svg></span><b>Study Hub</b><span class="tool-stat" id="toolStudyStat"></span></button>
+          <button type="button" class="tool-card tool-shortcut" data-open-tool="pet"><span class="tool-card-icon" id="toolsPetArt"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 13q3.5-5 7 0l3 4c2 5-3 4-6.5 2-3.5 2-8.5 3-6.5-2z M4 8a1.7 2.5 0 1 1-.01 0M9 3a1.7 2.5 0 1 1-.01 0M15 3a1.7 2.5 0 1 1-.01 0M20 8a1.7 2.5 0 1 1-.01 0"/></svg></span><b>Pet</b><span class="tool-stat" id="toolPetStat"></span></button>
+          <button type="button" class="tool-card tool-shortcut" data-open-tool="games"><span class="tool-card-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h10q3 0 4 5l1 6q0 5-4 2l-3-3H9l-3 3q-4 3-4-2l1-6q1-5 4-5Z M6 10h4m-2-2v4m7-2h.4m2.2-2h.4"/></svg></span><b>Тоглоом</b><span class="tool-stat" id="toolGamesStat"></span></button>
+        </div>
         <h3 class="tool-group-title">Төлөвлөлт ба ахиц</h3>
-        <button class="tool-card" type="button" data-open-tool="goals">
-          <div>
-            <div class="tool-card-icon">🎯</div>
-            <h3>Smart Goals</h3>
-            <p>Зорилго, хугацаа, алхам болон progress-оо хяна.</p>
-          </div>
-          <div class="tool-card-foot"><span class="tool-stat" id="toolGoalsStat">0 идэвхтэй</span><span class="tool-arrow">›</span></div>
+        <button class="tool-card tool-row" type="button" data-open-tool="goals">
+          <span class="tool-card-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10a8.5 8.5 0 1 1-6-6 M16 12a4 4 0 1 1-4-4 M12 12l7-7m-2 2V4l3-2v3h3l-3 2Z"/></svg></span><b>Smart Goals</b><span class="tool-stat" id="toolGoalsStat"></span>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"/></svg>
         </button>
-        <button class="tool-card" type="button" data-open-tool="focus">
-          <div>
-            <div class="tool-card-icon">⏱️</div>
-            <h3>Focus Mode</h3>
-            <p>Нэг task сонгоод анхаарлаа төвлөрүүлж, pet XP цуглуул.</p>
-          </div>
-          <div class="tool-card-foot"><span class="tool-stat" id="toolFocusStat">Өнөөдөр 0 мин</span><span class="tool-arrow">›</span></div>
+        <button class="tool-card tool-row" type="button" data-open-tool="focus">
+          <span class="tool-card-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M12 14l3-4M10 2h4m-2 0v4m6 2 2-2"/></svg></span><b>Focus Mode</b><span class="tool-stat" id="toolFocusStat"></span>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"/></svg>
         </button>
-        <button class="tool-card" type="button" data-open-tool="habits">
-          <div>
-            <div class="tool-card-icon">🔥</div>
-            <h3>Habit Lab</h3>
-            <p>Өдөр тутмын дадал, streak, 28 хоногийн momentum-оо өсгө.</p>
-          </div>
-          <div class="tool-card-foot"><span class="tool-stat" id="toolHabitsStat">0/0 өнөөдөр</span><span class="tool-arrow">›</span></div>
+        <button class="tool-card tool-row" type="button" data-open-tool="habits">
+          <span class="tool-card-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9A8 8 0 0 0 6 6L3 9m0-5v5h5M4 15a8 8 0 0 0 14 3l3-3m0 5v-5h-5M9 12l2 2 4-4"/></svg></span><b>Habit Lab</b><span class="tool-stat" id="toolHabitsStat"></span>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"/></svg>
         </button>
-        <button class="tool-card" type="button" data-open-tool="insights"><div><div class="tool-card-icon">📊</div><h3>Миний ахиц</h3><p>Долоо хоногийн тойм, дадал, төвлөрлийн ахицаа хар.</p></div><div class="tool-card-foot"><span class="tool-stat">7 хоногийн тойм</span><span class="tool-arrow">›</span></div></button>
+        <button class="tool-card tool-row" type="button" data-open-tool="insights">
+          <span class="tool-card-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20v-6m6 6V9m6 11V6m5 14V3"/></svg></span><b>Миний ахиц</b><span class="tool-stat">7 хоногийн тойм</span>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"/></svg>
+        </button>
         <h3 class="tool-group-title">Хувийн орон зай</h3>
-        <button class="tool-card" type="button" data-open-tool="journal">
-          <div>
-            <div class="tool-card-icon">📝</div>
-            <h3>Journal</h3>
-            <p>Өдрийн тэмдэглэлээ хадгалж, дараа нь эргэж унш.</p>
-          </div>
-          <div class="tool-card-foot"><span class="tool-stat" id="toolJournalStat">0 бичлэг</span><span class="tool-arrow">›</span></div>
+        <button class="tool-card tool-row" type="button" data-open-tool="journal">
+          <span class="tool-card-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h13q2 0 2 2v14q0 2-2 2H5V3ZM9 3v18M3 8h3m-3 8h3m7-8h4m-4 4h3"/></svg></span><b>Journal</b><span class="tool-stat" id="toolJournalStat"></span>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"/></svg>
         </button>
-        <button class="tool-card" type="button" data-open-tool="money">
-          <div>
-            <div class="tool-card-icon">💰</div>
-            <h3>Money</h3>
-            <p>Орлого, зарлага, төсөв, хадгаламжаа нэг дор тооц.</p>
-          </div>
-          <div class="tool-card-foot"><span class="tool-stat" id="toolMoneyStat">0₮ зарлага</span><span class="tool-arrow">›</span></div>
+        <button class="tool-card tool-row" type="button" data-open-tool="money">
+          <span class="tool-card-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9V7H5a2 2 0 0 1 0-4h12v4M3 5v13a2 2 0 0 0 2 2h15v-4m1-5h-5a2 2 0 1 0 0 4h5z"/></svg></span><b>Money</b><span class="tool-stat" id="toolMoneyStat"></span>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"/></svg>
         </button>
         <h3 class="tool-group-title">Холбоо ба тусламж</h3>
-        <button class="tool-card" type="button" data-open-tool="connections"><div><div class="tool-card-icon">💬</div><h3>Холбоо ба чат</h3><p>Найзаа урьж, хувийн зурвас бичээрэй.</p></div><div class="tool-card-foot"><span class="tool-stat">Username хайлт</span><span class="tool-arrow">›</span></div></button>
-        <button class="tool-card" type="button" data-open-tool="ai">
-          <div>
-            <div class="tool-card-icon">🤖</div>
-            <h3>AI Coach</h3>
-            <p>Planner, goals болон money data дээрээ AI тусламж ав.</p>
-          </div>
-          <div class="tool-card-foot"><span class="tool-stat" id="toolAiStat">Online</span><span class="tool-arrow">›</span></div>
+        <button class="tool-card tool-row" type="button" data-open-tool="connections">
+          <span class="tool-card-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M3 20a7 6 0 0 1 14 0M17 5a4 4 0 0 1 0 7m2 3q3 1 3 5"/></svg></span><b>Холбоо ба чат</b><span class="tool-stat">Username хайлт</span>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"/></svg>
+        </button>
+        <button class="tool-card tool-row" type="button" data-open-tool="ai">
+          <span class="tool-card-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3c1 7 2 8 9 9-7 1-8 2-9 9-1-7-2-8-9-9 7-1 8-2 9-9ZM19 2v6m-3-3h6"/></svg></span><b>AI Coach</b><span class="tool-stat" id="toolAiStat"></span>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"/></svg>
         </button>
       </div>
     </section>
@@ -5380,12 +5362,19 @@ version:11,
       const entries = Object.values(state.journal||{}).filter(e=>e?.title || e?.body?.trim()).length;
       const ms = moneySummary(today().slice(0,7));
 
-      if($('#toolGoalsStat')) $('#toolGoalsStat').textContent = activeGoals + ' идэвхтэй';
-      if($('#toolMoneyStat')) $('#toolMoneyStat').textContent = moneyFmt(ms.expense) + ' зарлага';
-      if($('#toolJournalStat')) $('#toolJournalStat').textContent = entries + ' бичлэг';
-      if($('#toolAiStat')) $('#toolAiStat').textContent = navigator.onLine ? 'Online' : 'Offline';
-      if($('#toolFocusStat')) $('#toolFocusStat').textContent = `Өнөөдөр ${focusDayStats().minutes} мин`;
-      if($('#toolHabitsStat')){const due=habitDue(),done=due.filter(habit=>habit.completions?.[today()]).length;$('#toolHabitsStat').textContent=`${done}/${due.length} өнөөдөр`;}
+      const lessons=studyClassesForDay(new Date().getDay()||7).length;
+      const games=$$('#gamesHub [data-play-game]').length;
+      $('#toolStudyStat').textContent=lessons?tr(lessons+' хичээл',lessons+(lessons===1?' class':' classes')):tr('Хуваарь','Timetable');
+      $('#toolPetStat').textContent='Lv. '+petLevelInfo().level;
+      $('#toolsPetArt').innerHTML='<svg width="36" height="36" viewBox="0 0 200 205" aria-hidden="true">'+petArtwork(petState)+'</svg>';
+      $('#toolGamesStat').textContent=games?tr(games+' тоглоом',games+' games'):tr('Тоглох','Play');
+      $('#toolGoalsStat').textContent=activeGoals+tr(' идэвхтэй',' active');
+      $('#toolMoneyStat').textContent=moneyFmt(ms.expense)+tr(' зарлага',' spent');
+      $('#toolJournalStat').textContent=entries+tr(' бичлэг',entries===1?' entry':' entries');
+      $('#toolAiStat').textContent=navigator.onLine?tr('Онлайн','Online'):tr('Офлайн','Offline');
+      $('#toolFocusStat').textContent=focusDayStats().minutes+tr(' мин',' min');
+      const due=habitDue(),done=due.filter(habit=>habit.completions?.[today()]).length;
+      $('#toolHabitsStat').textContent=done+'/'+due.length+tr(' өнөөдөр',' today');
     }
 
     $$('[data-open-tool]').forEach(b => b.onclick = () => switchPage(b.dataset.openTool));
@@ -5738,6 +5727,7 @@ version:11,
     document.addEventListener('temuul:language',()=>{
       renderThemeToggle();
       renderTasks();
+      renderTools();
     });
 
 
@@ -5976,6 +5966,7 @@ version:11,
 
     function network(){
       const online = navigator.onLine;
+      if($('#page-tools').classList.contains('active'))renderTools();
       const el = $('#networkStatus');
       el.classList.toggle('offline',!online);
       $('span',el).textContent = online ? 'Online' : 'Offline';

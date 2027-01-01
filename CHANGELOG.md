@@ -1,5 +1,7 @@
 ## 4.0.0 · A New World (preview)
 
+- Compact Tools shortcuts, live stats, clear labels without snowfall, wide-screen navigation fix.
+
 - Two-step astronaut introduction with the existing companion, five-tab navigation and 13 configurable dashboard widgets.
 - Interactive island, activity progression, decorations, seasonal scenes, private sharing and collectible gifts.
 - Gemini timetable drafts, conflict checks, additive imports and protection for schedules stored without tasks.
