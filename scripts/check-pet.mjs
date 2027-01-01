@@ -33,7 +33,8 @@ vm.runInContext('petState=defaultPetState();awardPetXP("task:new",100);awardPetX
 assert.equal(context.petState.xp,100);
 assert.equal(vm.runInContext('petLevelInfo().level',context),2);
 assert.match(html,/grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/);
-console.log('PASS: pet migration, appearance validation, level boundaries, duplicate XP and seven-column navigation');
+assert.deepEqual([...html.matchAll(/<button data-page="(.*?)"/g)].map(m=>m[1]),['today','planner','island','connections','tools']);
+console.log('PASS: pet migration, appearance validation, level boundaries, duplicate XP and five-tab navigation');
 vm.runInContext(section('    function petArtwork','    function renderPet'),context);
 for(const shape of ['bunny','bear','cat','panda']){
   context.look={shape,color:'#12abcf',accessory:'crown'};

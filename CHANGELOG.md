@@ -1,3 +1,10 @@
+## 4.0.0 · A New World (preview)
+
+- Two-step astronaut introduction with the existing companion, five-tab navigation and 13 configurable dashboard widgets.
+- Interactive island, activity progression, decorations, seasonal scenes, private sharing and collectible gifts.
+- Gemini timetable drafts, conflict checks, additive imports and protection for schedules stored without tasks.
+- Versioned offline shell, isolated device preview and additional regression checks. See RELEASE-4.md for release gates and limitations.
+
 # Changelog
 
 ## v3.2.0 — Daily greetings

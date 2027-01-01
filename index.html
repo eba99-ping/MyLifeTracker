@@ -26,9 +26,9 @@
   <title>Тэмүүл — Personal Growth OS</title>
   <link rel="canonical" href="https://my-life-tracker-seven.vercel.app/">
   <link rel="manifest" href="/manifest.json">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3.2.0">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4.0.0">
   <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.2.0">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4.0.0">
   <script>
     try {
       const savedTheme = localStorage.getItem('myLifeTracker.theme.v1');
@@ -654,23 +654,26 @@
       *{scroll-behavior:auto!important;animation:none!important;transition:none!important}
     }
   </style>
-  <link rel="stylesheet" href="/redesign.css?v=3.2.0">
-  <link rel="stylesheet" href="/growth.css?v=3.2.0">
-  <link rel="stylesheet" href="/games.css?v=3.2.0">
-  <link rel="stylesheet" href="/motion.css?v=3.2.0">
-  <link rel="stylesheet" href="/launch.css?v=3.2.0">
-  <link rel="stylesheet" href="/pet-motion.css?v=3.2.0">
-  <link rel="stylesheet" href="/coach.css?v=3.2.0">
-  <link rel="stylesheet" href="/daily-plus.css?v=3.2.0">
-  <link rel="stylesheet" href="/world.css?v=3.2.0">
+  <link rel="stylesheet" href="/redesign.css?v=4.0.0">
+  <link rel="stylesheet" href="/growth.css?v=4.0.0">
+  <link rel="stylesheet" href="/games.css?v=4.0.0">
+  <link rel="stylesheet" href="/motion.css?v=4.0.0">
+  <link rel="stylesheet" href="/launch.css?v=4.0.0">
+  <link rel="stylesheet" href="/pet-motion.css?v=4.0.0">
+  <link rel="stylesheet" href="/coach.css?v=4.0.0">
+  <link rel="stylesheet" href="/daily-plus.css?v=4.0.0">
+  <link rel="stylesheet" href="/world.css?v=4.0.0">
+<link rel="stylesheet" href="/nova.css?v=4.0.0">
 </head>
 
 <body class="is-booting">
   <div class="boot-screen launch-intro" id="bootScreen" role="dialog" aria-modal="true" aria-label="Тэмүүлэл эхлүүлэх">
-    <button type="button" class="launch-start" id="launchStart" aria-label="Эхлэх"><img src="/temuul-mark.png?v=3.2.0" alt="" width="52" height="52"><span class="launch-start-copy"><small>ТЭМҮҮЛЭЛ</small><b>Эхэлцгээе</b></span><span class="launch-start-arrow" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+    <div class="universe" aria-hidden="true"><div class="galaxy"></div><div class="orbit-planet"></div><div class="sunrise"></div><div class="horizon"></div></div>
+    <div id="companion" aria-hidden="true"></div>
+    <button type="button" class="launch-start" id="launchStart"><span>Эхэлцгээе</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
     <span class="launch-screen-reader">Тэмүүлэл — Өдөр бүр өөдөө. Апп нээгдэж байна.</span>
     <div class="launch-scene"><div class="launch-stars"></div><div class="launch-orbit"></div><div class="launch-reveal-glow"></div><div class="launch-reveal-ring"></div><div class="launch-reveal-sparks"></div><div class="launch-trail"></div>
-      <button type="button" class="launch-rocket" id="launchRocketButton" aria-label="Хөөргөх"><svg viewBox="0 0 100 150" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <button type="button" class="launch-rocket" disabled id="launchRocketButton" aria-label="Хөөргөх"><svg viewBox="0 0 100 150" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs><linearGradient id="rocketHull"><stop stop-color="#a99ed1"/><stop offset=".38" stop-color="#ffffff"/><stop offset=".65" stop-color="#e2ddf6"/><stop offset="1" stop-color="#8c81b2"/></linearGradient><linearGradient id="rocketFin" x2="1" y2="1"><stop stop-color="#d9c6ff"/><stop offset="1" stop-color="#7651c8"/></linearGradient><linearGradient id="rocketGlass" x2="1" y2="1"><stop stop-color="#c9f5ff"/><stop offset=".5" stop-color="#64b6df"/><stop offset="1" stop-color="#3c4c92"/></linearGradient><linearGradient id="rocketExhaust" x2="0" y2="1"><stop stop-color="#fff5dd"/><stop offset=".4" stop-color="#ffcf9c"/><stop offset="1" stop-color="#ad85ff" stop-opacity="0"/></linearGradient></defs>
         <path class="launch-flame" d="M39 111Q32 130 50 158Q68 130 61 111Z" fill="url(#rocketExhaust)"/>
         <path d="M32 67Q13 81 12 115L34 102M68 67Q87 81 88 115L66 102" fill="url(#rocketFin)" stroke="#d5bdff" stroke-opacity=".4"/>
@@ -682,7 +685,7 @@
         <path d="M34 96H66M38 105H62" stroke="#8a76b6" stroke-width="3"/><path d="M50 84V116" stroke="#9473d5" stroke-width="6" stroke-linecap="round"/>
         <path d="M39 45Q35 65 38 84" stroke="#fff" stroke-opacity=".65" stroke-width="2" stroke-linecap="round"/>
       </svg></button>
-      <div class="launch-brand"><div class="launch-emblem"><img src="/temuul-mark.png?v=3.2.0" alt=""></div><span class="launch-eyebrow">ТАНЫ ДАРААГИЙН АЛХАМ</span><strong>Тэмүүлэл<span class="launch-name-dot">.</span></strong><p>Жижиг алхам. Том өөрчлөлт.</p></div><div class="launch-loading"><span>Өөрийн хэмнэлээр, өөдөө.</span><i></i></div>
+      <div class="launch-brand"><div class="launch-emblem"><img src="/temuul-mark.png?v=4.0.0" alt=""></div><span class="launch-eyebrow">ELBEX LABS</span><strong>TEMÜÜL</strong><p>A NEW WORLD</p></div><div class="launch-loading"><span>Өөрийн хэмнэлээр, өөдөө.</span><i></i></div>
     </div>
   </div>
   <section class="auth-screen" id="authScreen" aria-label="Login and signup">
@@ -690,7 +693,7 @@
       <div class="auth-hero">
         <div>
           <div class="auth-logo">
-            <img src="/temuul-mark.png?v=3.2.0" alt="Тэмүүл">
+            <img src="/temuul-mark.png?v=4.0.0" alt="Тэмүүл">
             <div><strong>Тэмүүл</strong><div style="color:#9aa4b7;font-size:12px">Өдөр бүр өөдөө.</div></div>
           </div>
 
@@ -706,7 +709,7 @@
           </div>
         </div>
 
-        <div class="auth-credit">Тэмүүл v3.2.0 · Daily Workspace · Built by Elbex Labs · 2026</div>
+        <div class="auth-credit">Тэмүүл v4.0.0 · A New World · Built by Elbex Labs · 2026</div>
       </div>
 
       <div class="auth-card">
@@ -736,7 +739,7 @@
 
         <button class="device-btn" type="button" id="deviceModeBtn">📱 Continue on this device</button>
         <button class="device-btn" type="button" id="howToStartBtn" style="margin-top:8px;background:#fff">? How to start</button>
-        <div style="text-align:center;margin-top:16px;color:#98a2b3;font-size:11px"><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · v3.2.0</div>
+        <div style="text-align:center;margin-top:16px;color:#98a2b3;font-size:11px"><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · v4.0.0</div>
       </div>
     </div>
   </section>
@@ -744,7 +747,7 @@
   <main class="app" id="appMain" tabindex="-1">
     <header class="topbar">
       <div class="brand">
-        <img class="app-logo" src="/temuul-mark.png?v=3.2.0" alt="Тэмүүл">
+        <img class="app-logo" src="/temuul-mark.png?v=4.0.0" alt="Тэмүүл">
         <div><h1>Тэмүүл</h1><p>Өдөр бүр өөдөө · Elbex Labs</p></div>
       </div>
 
@@ -800,6 +803,10 @@
 
     </section>
 
+    <section class="page" id="page-island" aria-labelledby="islandTitle">
+      <div class="n-row"><h2 id="islandTitle">Миний арал</h2><button class="btn" data-open-tool="pet">Pet</button></div>
+      <div id="islandMount"></div><div id="festival"></div>
+    </section>
     <section class="page" id="page-world" aria-labelledby="worldTitle">
       <div class="w-top"><button type="button" data-open-tool="today">← Today</button><h2 id="worldTitle">Миний ертөнц</h2></div>
       <div id="worldTabs"></div><div id="worldMain"></div>
@@ -919,7 +926,7 @@
     <section class="page" id="page-study" aria-labelledby="studyTitle">
       <div class="study-hero">
         <div><h2 id="studyTitle">📚 Study Hub</h2><p>Хичээлийн хуваарь, даалгавар, focus-оо нэг дор удирд.</p></div>
-        <div class="study-hero-actions">
+        <div class="study-hero-actions"><button class="btn" id="importTable">Хуваарийн зураг оруулах</button>
           <button class="btn" type="button" id="addAssignment">＋ Даалгавар</button>
           <button class="btn primary" type="button" id="addClass">＋ Хичээл</button>
         </div>
@@ -1045,6 +1052,10 @@
       </div>
 
       <div class="tools-grid">
+        <h3 class="tool-group-title">TEMÜÜL · A NEW WORLD</h3>
+        <button class="tool-card" data-open-tool="study"><h3>Study Hub</h3></button>
+        <button class="tool-card" data-open-tool="pet"><h3>Pet</h3></button>
+        <button class="tool-card" data-open-tool="games"><h3 id="gamesShortcut">Тоглоом</h3></button>
         <h3 class="tool-group-title">Төлөвлөлт ба ахиц</h3>
         <button class="tool-card" type="button" data-open-tool="goals">
           <div>
@@ -1411,20 +1422,18 @@
       </div>
     </section>
     <footer class="site-footer">
-      <span>© 2026 Тэмүүл · Built by Elbex Labs · v3.2.0</span>
+      <span>Тэмүүл · A New World · Elbex Labs · v4.0.0</span>
       <nav aria-label="Legal and company links"><a href="/about.html">About</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a></nav>
     </footer>
   </main>
 
   <nav class="nav" aria-label="Үндсэн цэс">
-    <button class="active" data-page="today"><b>🏠</b><span>Өнөөдөр</span></button>
-    <button data-page="planner"><b>📅</b><span>Planner</span></button>
-    <button data-page="study"><b>📚</b><span>Study</span></button>
-    <button data-page="pet"><b>🐾</b><span>Pet</span></button>
-    <button data-page="connections"><b>💬</b><span>Чат</span></button>
-    <button data-page="games"><b>🎮</b><span>Тоглоом</span></button>
-    <button data-page="tools"><b>🧰</b><span>Tools</span></button>
-  </nav>
+    <button data-page="today"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M3 10 12 3l9 7v10H15v-7H9v7H3Z"/></svg><span>Өнөөдөр</span></button>
+      <button data-page="planner"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4m-8 8h3"/></svg><span>Planner</span></button>
+      <button data-page="island"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M2 18q10-7 20 0M4 21h16M12 15V8m0 0Q4 4 4 11q4-4 8-3Q8 0 5 4m7 4q8-4 8 3-4-4-8-3 3-7 7-4"/></svg><span>Арал</span></button>
+      <button data-page="connections"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M5 18 3 21l1-6A9 8 0 1 1 9 19Zm4-7h6"/></svg><span>Чат</span></button>
+      <button data-page="tools"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Бусад</span></button>
+    </nav>
   <aside class="incoming-call" id="incomingCall" hidden aria-label="Ирж буй дуудлага">
     <strong role="status">☎ Дуудлага ирлээ</strong>
     <button class="btn primary small" id="incomingOpen" type="button">Нээх</button>
@@ -1513,7 +1522,7 @@
         <div class="field"><label>Хичээл орох өдрүүд</label><div class="day-checks" id="classDays"></div></div>
         <div class="row">
           <div class="field"><label for="classColor">Өнгө</label><input id="classColor" type="color" value="#6d5dfc"></div>
-          <div class="field"><label for="classReminder">Cloud reminder</label><select id="classReminder"><option value="on">Хичээл эхлэхэд</option><option value="off">Унтраах</option></select></div>
+          <div class="field"><label><input type="checkbox" id="classElective"> Сонгон · Elective</label><label for="classReminder">Cloud reminder</label><select id="classReminder"><option value="on">Хичээл эхлэхэд</option><option value="off">Унтраах</option></select></div>
         </div>
         <div class="modal-foot"><button type="button" class="btn danger" id="deleteClass" hidden>Устгах</button><button type="button" class="btn secondary" data-close="classModal">Болих</button><button class="btn primary" type="submit">Хадгалах</button></div>
       </form>
@@ -1791,15 +1800,19 @@
     <img id="chatImageFull" alt="Илгээсэн зураг">
     <a class="btn primary" id="chatImageDownload" download="temuul-chat.jpg">↓ Зураг татах</a>
   </dialog>
-  <script src="/locale.js?v=3.2.0"></script>
+  <script src="/locale.js?v=4.0.0"></script>
   <script>globalThis.TemuulLocale.init();</script>
-  <script src="/growth-core.js?v=3.2.0"></script>
-  <script src="/pet-pixel.js?v=3.2.0"></script>
-  <script src="/daily-plus.js?v=3.2.0"></script>
-  <script src="/connections.js?v=3.2.0"></script>
-  <script src="/world-core.js?v=3.2.0"></script>
-  <script src="/world.js?v=3.2.0"></script>
-  <script src="/voice.js?v=3.2.0"></script>
+  <script src="/growth-core.js?v=4.0.0"></script>
+  <script src="/pet-pixel.js?v=4.0.0"></script>
+  <script src="/daily-plus.js?v=4.0.0"></script>
+  <script src="/connections.js?v=4.0.0"></script>
+  <script src="/world-core.js?v=4.0.0"></script>
+  <script src="/world.js?v=4.0.0"></script>
+  <script src="/voice.js?v=4.0.0"></script>
+  <script src="/nova-core.js?v=4.0.0"></script>
+  <script src="/festival.js?v=4.0.0"></script>
+  <script src="/study-import.js?v=4.0.0"></script>
+  <script src="/nova.js?v=4.0.0"></script>
   <script>
   (() => {
     'use strict';
@@ -1811,10 +1824,12 @@
       document.querySelectorAll('.app,#authScreen,.nav').forEach(element=>element.inert=true);
       start.addEventListener('click',()=>{
         start.disabled=true;start.hidden=true;
+        rocketButton.disabled=false;
         document.getElementById('bootScreen').classList.add('is-started');
         rocketButton.focus();
       },{once:true});
       rocketButton.addEventListener('click',()=>{
+        if(!start.disabled||rocketButton.disabled)return;
         rocketButton.disabled=true;
         document.getElementById('bootScreen').classList.add('is-playing');
         const duration=window.matchMedia('(prefers-reduced-motion: reduce)').matches?900:4200;
@@ -1836,6 +1851,7 @@
     // Firebase Web API keys identify the project; security is enforced by Firebase
     // Auth, Authorized Domains and Security Rules. A deploy may override this object
     // through config.js without changing app code or storage migration keys.
+    window.TemuulPreview=location.hostname.endsWith('.vercel.app')&&!['temuul.vercel.app','my-life-tracker-seven.vercel.app'].includes(location.hostname);
     const FIREBASE_CONFIG = Object.freeze(window.__FIREBASE_CONFIG__ || {
       apiKey: "AIzaSyD2IpjP7BGUikR5cc7L2DvW0PYbPPQTPNw",
       authDomain: "my-life-tracker-6c19b.firebaseapp.com",
@@ -1935,7 +1951,7 @@
 
     function normalizeStudy(raw={}){
       const classes = Array.isArray(raw.classes) ? raw.classes.map(item=>({
-        id:item.id||uid('class'),subject:String(item.subject||'Хичээл').slice(0,80),
+        id:item.id||uid('class'),elective:item.elective===true,period:Number.isInteger(item.period)&&item.period>0&&item.period<=7?item.period:0,subject:String(item.subject||'Хичээл').slice(0,80),
         teacher:String(item.teacher||'').slice(0,60),room:String(item.room||'').slice(0,60),
         start:/^([01]\d|2[0-3]):[0-5]\d$/.test(item.start||'')?item.start:'09:00',
         end:/^([01]\d|2[0-3]):[0-5]\d$/.test(item.end||'')?item.end:'10:00',
@@ -1995,6 +2011,8 @@
     function hasMeaningfulData(s){
       if(!s || typeof s !== 'object') return false;
       return (Array.isArray(s.tasks) && s.tasks.length) ||
+             ['classes','assignments','exams'].some(k=>Array.isArray(s.study?.[k])&&s.study[k].length) ||
+             !!s.money?.savingsGoal || !!s.money?.savedAmount || !!Object.keys(s.reviews||{}).length ||
              (Array.isArray(s.goals) && s.goals.length) ||
              (Array.isArray(s.habits) && s.habits.length) ||
              (s.journal && typeof s.journal === 'object' && Object.keys(s.journal).length) ||
@@ -2480,6 +2498,7 @@
     }
 
     function renderFocusClock(){
+      globalThis.TemuulNova?.clock();
       if(!$('#focusTime')) return;
       const active = focusState.active;
       const total = active?.durationSec || Number(focusState.settings.minutes||25)*60;
@@ -2704,6 +2723,7 @@
       petState.mood = 'happy';
       savePet();
       globalThis.TemuulWorld?.earned(eventKey,reward);
+      globalThis.TemuulNova?.cheer();
       const newLevel=petLevelInfo().level;
       const newGrowth=TemuulPixelPet.growth(petState.xp);
       if(newGrowth.id!==oldGrowth.id)setTimeout(()=>toast(`${newGrowth.icon} ${petState.name} өсөж ${newGrowth.name} боллоо!`),1100);
@@ -2763,6 +2783,7 @@
     }
 
     function renderPet(){
+      globalThis.TemuulNova?.queue();
       if(!$('#petStage')) return;
       renderPetCare();
       const level = petLevelInfo();
@@ -2965,9 +2986,10 @@
     }
     function renderDailyFlow(){
       const action=suggestedAction();
-      $('#nextActionTitle').textContent=action?.title||'Өнөөдрийн төлөвлөсөн ажлууд дууслаа ✨';
-      $('#nextActionReason').textContent=focusState.active?'Эхэлсэн Focus-оо үргэлжлүүлээрэй':action?.reason||'Хүсвэл өөртөө тайван Focus цаг гаргаарай';
-      $('#nextActionStart').textContent=focusState.active?'Focus нээх →':'Focus →';
+      $('#nextActionTitle').textContent=action?.title||tr('Төлөвлөсөн ажил үлдсэнгүй','No tasks left');
+      const reason=action?.reason||'';
+      $('#nextActionReason').textContent=focusState.active?tr('Эхэлсэн Focus-оо үргэлжлүүлээрэй','Resume your focus session'):tr(reason||'Өөртөө цаг гаргаарай',reason.replace('Өчигдөр сонгосон чухал ажил','Yesterday’s priority').replace('Цаг нь болсон','Due').replace('Төлөвлөсөн цаг','Scheduled').replace('Нэг жижиг алхмаас эхэлье','Start small')||'Take a break');
+      $('#nextActionStart').textContent=focusState.active?tr('Focus нээх →','Resume →'):'Focus →';
       $('#reviewSaved').textContent=state.reviews?.[today()]?'· Хадгалсан ✓':'';
     }
     $('#eveningReview').addEventListener('toggle',()=>{
@@ -3072,7 +3094,7 @@
         deviceId:uid('device'),
         lastSyncedAt:0,
         pending:false,
-        tombstones:{tasks:{},goals:{},journal:{},transactions:{}}
+        tombstones:{tasks:{},goals:{},journal:{},transactions:{},classes:{}}
       };
     }
 
@@ -3089,8 +3111,10 @@
     let authTab = 'login';
 
     function persistCloudMeta(){ localStorage.setItem(CLOUD_META_KEY,JSON.stringify(cloudMeta)); }
+    let editGeneration=0;
     function scheduleCloudSync(){
       if(cloudApplying || !session.active || session.mode!=='cloud') return;
+      ++editGeneration;
       cloudMeta.pending = true;
       persistCloudMeta();
       if(!cloudSyncReady || !firebaseCurrentUser || !navigator.onLine) return;
@@ -3110,6 +3134,7 @@
       persistCloudMeta();
     }
     function save({touch=true,cloud=true}={}){
+      globalThis.TemuulNova?.queue();
       if(touch) state.updatedAt = Date.now();
       localStorage.setItem(KEY,JSON.stringify(state));
       if(touch&&cloud)globalThis.TemuulWorld?.syncPush();
@@ -3121,7 +3146,7 @@
       if(cloud) scheduleCloudSync();
       if(touch&&cloud){globalThis.TemuulConnections?.publish('profile');globalThis.TemuulWorld?.scheduleCard();globalThis.TemuulWorld?.syncPush();}
     }
-    function saveSession(){ localStorage.setItem(SESSION_KEY,JSON.stringify(session)); }
+    function saveSession(){ globalThis.TemuulNova?.queue();localStorage.setItem(SESSION_KEY,JSON.stringify(session)); }
     save({touch:false,cloud:false});
     saveProfile({touch:false,cloud:false});
     saveSession();
@@ -3239,10 +3264,11 @@
     }
 
     function showAuthScreen(){
+      if(window.TemuulPreview){$('#authScreen').classList.add('preview-device');$('#deviceModeBtn').textContent=tr('Энэ төхөөрөмж дээр үргэлжлүүлэх','Continue on this device');}
       $('#authScreen').classList.add('open');
       document.body.style.overflow = 'hidden';
       setAuthTab(authTab);
-      maybeShowHowToStart();
+      if(!window.TemuulPreview)maybeShowHowToStart();
     }
 
     function hideAuthScreen(){
@@ -3270,7 +3296,7 @@
     }
 
     function isLocalFilePreview(){
-      return location.protocol === 'file:';
+      return location.protocol === 'file:' || (!!window.TemuulPreview);
     }
 
     function isInstalledApp(){
@@ -3303,6 +3329,7 @@
     }
 
     async function initFirebaseAuth(){
+      if(window.TemuulPreview)throw new Error('Preview device mode');
       if(firebaseBundlePromise) return firebaseBundlePromise;
 
       firebaseBundlePromise = (async () => {
@@ -3378,7 +3405,7 @@
       return Math.max(0,Number(record?.updatedAt)||Number(fallback)||0);
     }
     function mergeTombstones(local={},remote={}){
-      const merged = {tasks:{},goals:{},journal:{},transactions:{}};
+      const merged = {tasks:{},goals:{},journal:{},transactions:{},classes:{}};
       Object.keys(merged).forEach(kind => {
         const keys = new Set([...Object.keys(local?.[kind]||{}),...Object.keys(remote?.[kind]||{})]);
         keys.forEach(id => merged[kind][id] = Math.max(Number(local?.[kind]?.[id])||0,Number(remote?.[kind]?.[id])||0));
@@ -3510,6 +3537,10 @@
       const newerState = localStateStamp>=remoteStateStamp ? localState : remoteState;
       const mergedState = {
         ...cloneData(newerState),
+        study:{...newerState.study,classes:mergeRecordArrays(
+          (localState.study?.classes||[]).map(x=>({...x,updatedAt:x.updatedAt||x.createdAt||1})),
+          (remoteState.study?.classes||[]).map(x=>({...x,updatedAt:x.updatedAt||x.createdAt||1})),
+          'classes',tombstones,1,1)},
         version:5,
         updatedAt:Math.max(Number(localState.updatedAt)||0,Number(remoteState.updatedAt)||0),
         tasks:mergeRecordArrays(localState.tasks,remoteState.tasks,'tasks',tombstones,localStateStamp,remoteStateStamp,mergeTaskRecord).map(normalizeTask),
@@ -3615,7 +3646,7 @@
         const fb = await initFirebaseAuth();
         const user = firebaseCurrentUser;
         const ref = fb.doc(fb.db,'users',user.uid,'data','tracker');
-        const local = buildCloudPayload();
+        const local = buildCloudPayload(),sentGeneration=editGeneration;
         if(new TextEncoder().encode(JSON.stringify(local)).length>850000){
           const error = new Error('Cloud document is too large');
           error.code = 'app/data-too-large';
@@ -3629,13 +3660,15 @@
           transaction.set(ref,next);
           return next;
         });
+        if(user.uid!==firebaseCurrentUser?.uid || session.firebaseUid!==user.uid)return;
+        if(sentGeneration!==editGeneration){scheduleCloudSync();return;}
         applyCloudPayload(merged,user);
         cloudMeta.uid = user.uid;
         cloudMeta.lastSyncedAt = Date.now();
         cloudMeta.pending = false;
         cloudSyncReady = true;
         persistCloudMeta();
-        TemuulWorld.scheduleCard();TemuulWorld.syncPush();if($('#page-world').classList.contains('active'))TemuulWorld.page('world');
+        globalThis.TemuulNova?.queue();TemuulWorld.scheduleCard();TemuulWorld.syncPush();if($('#page-world').classList.contains('active'))TemuulWorld.page('world');
         if(manual) toast('☁ Cloud sync дууслаа');
       }catch(error){
         console.warn('Cloud sync:',error);
@@ -3707,6 +3740,7 @@
 
       // file:/// preview дээр OAuth origin байхгүй.
       if(isLocalFilePreview()){
+        if(window.TemuulPreview&&!session.active){activateDeviceMode();return;}
         if(session.active && session.mode === 'device') hideAuthScreen();
         else showAuthScreen();
         return;
@@ -4347,13 +4381,15 @@ version:11,
       const localToday=new Date(t+'T12:00:00');
       const weekday=['Ням','Даваа','Мягмар','Лхагва','Пүрэв','Баасан','Бямба'][localToday.getDay()];
       $('#todaySubtitle').textContent = tr(`${localToday.getMonth()+1}-р сарын ${localToday.getDate()} · ${weekday}`,new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',weekday:'long'}).format(localToday));
+      $('#todayTitle').textContent=tr('Миний өдөр','My day');
       $('#todayRing').style.setProperty('--p',p.pct);
       $('#todayPercent').textContent = p.pct+'%';
       $('#todayProgressText').textContent = p.total
-        ? tr(`${p.done}/${p.total} task дууссан${p.done===p.total?' — Өнөөдөр гайхалтай байлаа!':' — үргэлжлүүлээрэй.'}`,`${p.done}/${p.total} tasks completed${p.done===p.total?' — great work!':''}`)
+        ? tr(`${p.done}/${p.total} ажил дууссан${p.done===p.total?' — Өнөөдөр гайхалтай байлаа!':' — үргэлжлүүлээрэй.'}`,`${p.done}/${p.total} tasks completed${p.done===p.total?' — great work!':''}`)
         : tr('Өнөөдрийн ажлуудаа эхлүүлээрэй.');
 
-      $('#todayPeriods').innerHTML = ['morning','day','evening'].map(x => periodMarkup(t,x)).join('');
+      const occupied=['morning','day','evening'].filter(x=>visibleTasks(t).some(task=>task.period===x));
+      $('#todayPeriods').innerHTML = occupied.length?occupied.map(x => periodMarkup(t,x)).join(''):taskListMarkup(t,'morning');
       bindTaskButtons($('#todayPeriods'));
 
       const q = progress(selectedPlanner);
@@ -5138,7 +5174,7 @@ version:11,
 
     function showClassModal(item=null,prefill={}){
       $('#classModalTitle').textContent = item?'Хичээл засах':'Хичээл нэмэх';
-      $('#classId').value=item?.id||'';$('#classSubject').value=item?.subject||'';$('#classTeacher').value=item?.teacher||'';$('#classRoom').value=item?.room||'';
+      $('#classElective').checked=!!item?.elective;$('#classId').value=item?.id||'';$('#classSubject').value=item?.subject||'';$('#classTeacher').value=item?.teacher||'';$('#classRoom').value=item?.room||'';
       $('#classStart').value=item?.start||prefill.start||'09:00';$('#classEnd').value=item?.end||prefill.end||'10:00';$('#classColor').value=item?.color||'#6d5dfc';$('#classReminder').value=item?.reminder===false?'off':'on';
       renderClassDayChecks(item?.days||[Number(prefill.day)||selectedStudyDay]);$('#deleteClass').hidden=!item;openModal('classModal');
     }
@@ -5161,7 +5197,7 @@ version:11,
       $('#studyTodayCount').textContent=String(todayClasses.length);$('#studyNextClass').textContent=next?`${next.start} · ${next.subject.slice(0,14)}`:'Дууссан';
       $('#studyAssignmentCount').textContent=String(pending.length);$('#studyWeekHours').textContent=`${Math.round(weeklyMinutes/60*10)/10}ц`;
       $('#timetableClassCount').textContent=`${state.study.classes.length} хичээл`;
-      $('#studyTimetable').innerHTML=`<div class="timetable-head timetable-corner">Цаг</div>${STUDY_DAYS.map(day=>`<div class="timetable-head">${day.label}</div>`).join('')}`+STUDY_PERIODS.map(period=>`<div class="timetable-period"><b>${period.id}-р цаг</b><span>${period.start}<br>${period.end}</span></div>${STUDY_DAYS.map(day=>{const items=state.study.classes.filter(item=>item.days.includes(day.id)&&item.start===period.start);return `<div class="timetable-cell">${items.map(item=>`<button class="timetable-class" style="--class-color:${item.color}" type="button" data-edit-class="${esc(item.id)}" title="${esc(item.subject)} засах"><b>${esc(item.subject)}</b><span>${esc(item.room||item.teacher||'')}</span></button>`).join('')}<button class="timetable-add" type="button" data-add-class-slot="${day.id}" data-start="${period.start}" data-end="${period.end}" aria-label="${day.label} ${period.id}-р цагт хичээл нэмэх">＋</button></div>`;}).join('')}`).join('');
+      $('#studyTimetable').innerHTML=`<div class="timetable-head timetable-corner">Цаг</div>${STUDY_DAYS.map(day=>`<div class="timetable-head">${day.label}</div>`).join('')}`+STUDY_PERIODS.map(period=>`<div class="timetable-period"><b>${period.id}-р цаг</b><span>${period.start}<br>${period.end}</span></div>${STUDY_DAYS.map(day=>{const items=state.study.classes.filter(item=>item.days.includes(day.id)&&(item.period || (globalThis.TemuulNovaCore?.slot(item.start,STUDY_PERIODS)??STUDY_PERIODS.find(t=>t.start===item.start)?.id))===period.id);return `<div class="timetable-cell">${items.map(item=>`<button class="timetable-class" style="--class-color:${item.color}" type="button" data-edit-class="${esc(item.id)}" title="${esc(item.subject)} засах"><b>${item.elective?'◇ ':''}${esc(item.subject)}</b><span>${esc([item.start!==period.start?item.start:'',item.room||item.teacher].filter(Boolean).join(' · '))}</span></button>`).join('')}<button class="timetable-add" type="button" data-add-class-slot="${day.id}" data-start="${period.start}" data-end="${period.end}" aria-label="${day.label} ${period.id}-р цагт хичээл нэмэх">＋</button></div>`;}).join('')}`).join('');
       $('#studyDays').innerHTML=STUDY_DAYS.map(day=>`<button class="study-day ${selectedStudyDay===day.id?'active':''}" type="button" data-study-day="${day.id}">${day.short}</button>`).join('');
       $('#studyDayLabel').textContent=STUDY_DAYS.find(day=>day.id===selectedStudyDay)?.label||'';
       const classes=studyClassesForDay(selectedStudyDay);
@@ -5208,8 +5244,8 @@ version:11,
     $('#checkPushServer').onclick=async()=>{
       $('#worldBell').click();
     };
-    $('#classForm').onsubmit=event=>{event.preventDefault();const days=$$('#classDays input:checked').map(input=>Number(input.value));if(!days.length){toast('Дор хаяж нэг өдөр сонгоорой');return;}if($('#classEnd').value<=$('#classStart').value){toast('Дуусах цаг эхлэх цагаас хойш байна');return;}const id=$('#classId').value||uid('class');const old=state.study.classes.find(item=>item.id===id);const item={id,subject:$('#classSubject').value.trim(),teacher:$('#classTeacher').value.trim(),room:$('#classRoom').value.trim(),start:$('#classStart').value,end:$('#classEnd').value,days,color:$('#classColor').value,reminder:$('#classReminder').value==='on',createdDate:old?.createdDate||today(),createdAt:old?.createdAt||Date.now(),updatedAt:Date.now()};state.study.classes=old?state.study.classes.map(entry=>entry.id===id?item:entry):[...state.study.classes,item];save();closeModal('classModal');renderStudy();renderReminder();toast('Хичээлийн хуваарь хадгалагдлаа');};
-    $('#deleteClass').onclick=()=>{const id=$('#classId').value;if(!id||!confirm('Энэ хичээлийг устгах уу?'))return;state.study.classes=state.study.classes.filter(item=>item.id!==id);save();closeModal('classModal');renderStudy();renderReminder();toast('Хичээл устлаа');};
+    $('#classForm').onsubmit=event=>{event.preventDefault();const days=$$('#classDays input:checked').map(input=>Number(input.value));if(!days.length){toast('Дор хаяж нэг өдөр сонгоорой');return;}if($('#classEnd').value<=$('#classStart').value){toast('Дуусах цаг эхлэх цагаас хойш байна');return;}const id=$('#classId').value||uid('class');const old=state.study.classes.find(item=>item.id===id);const item={id,elective:$('#classElective').checked,period:old?.start===$('#classStart').value?old.period||0:0,subject:$('#classSubject').value.trim(),teacher:$('#classTeacher').value.trim(),room:$('#classRoom').value.trim(),start:$('#classStart').value,end:$('#classEnd').value,days,color:$('#classColor').value,reminder:$('#classReminder').value==='on',createdDate:old?.createdDate||today(),createdAt:old?.createdAt||Date.now(),updatedAt:Date.now()};state.study.classes=old?state.study.classes.map(entry=>entry.id===id?item:entry):[...state.study.classes,item];save();closeModal('classModal');renderStudy();renderReminder();toast('Хичээлийн хуваарь хадгалагдлаа');};
+    $('#deleteClass').onclick=()=>{const id=$('#classId').value;if(!id||!confirm('Энэ хичээлийг устгах уу?'))return;markCloudDeleted('classes',id);state.study.classes=state.study.classes.filter(item=>item.id!==id);save();closeModal('classModal');renderStudy();renderReminder();toast('Хичээл устлаа');};
     $('#assignmentForm').onsubmit=event=>{event.preventDefault();const id=$('#assignmentId').value||uid('assignment');const old=state.study.assignments.find(item=>item.id===id);const item={...old,id,title:$('#assignmentTitle').value.trim(),subject:$('#assignmentSubject').value.trim(),due:$('#assignmentDue').value,priority:$('#assignmentPriority').value,done:old?.done||false,steps:TemuulDailyPlus.stepsFromText($('#assignmentSteps').value,old?.steps||[],()=>uid('assignment-step')),createdAt:old?.createdAt||Date.now(),updatedAt:Date.now()};state.study.assignments=old?state.study.assignments.map(entry=>entry.id===id?item:entry):[...state.study.assignments,item];save();closeModal('assignmentModal');renderStudy();toast('Даалгавар хадгалагдлаа');};
     $('#deleteAssignment').onclick=()=>{const id=$('#assignmentId').value;if(!id||!confirm('Энэ даалгаврыг устгах уу?'))return;state.study.assignments=state.study.assignments.filter(item=>item.id!==id);save();closeModal('assignmentModal');renderStudy();toast('Даалгавар устлаа');};
 
@@ -5582,7 +5618,7 @@ version:11,
       const previousPage = $('.page.active');
       if(previousPage?.id === 'page-journal') saveJournal();
 
-      const toolPages = ['world','goals','money','journal','ai','focus','habits','insights'];
+      const toolPages = ['pet','games','study','world','goals','money','journal','ai','focus','habits','insights'];
       const navPage = toolPages.includes(name) ? 'tools' : name;
 
       $$('.page').forEach(p => p.classList.toggle('active',p===page));
@@ -5598,6 +5634,7 @@ version:11,
       }
 
       globalThis.TemuulWorld?.page(name);
+      globalThis.TemuulNova?.page(name);
       if(name==='journal') loadJournal(selectedJournal);
       if(name==='goals') renderGoals();
       if(name==='money') renderMoney();
@@ -5821,7 +5858,7 @@ version:11,
       if(notificationPermission()!=='granted') return false;
       const options = {
         body:event.test ? 'Notification зөв ажиллаж байна ✨' : (event.body||`${event.title}${event.priority==='high'?' · High priority':''}`),
-        icon:'/temuul-mark.png?v=3.2.0',badge:'/icon-192.png',tag:event.id,renotify:true,
+        icon:'/temuul-mark.png?v=4.0.0',badge:'/icon-192.png',tag:event.id,renotify:true,
         data:{url:'/#today',eventId:event.id,taskId:event.taskId||'',date:event.date||today()},
         actions:event.test ? [] : [{action:'snooze',title:'10 мин snooze'},{action:'open',title:'App нээх'}]
       };
@@ -5959,8 +5996,8 @@ version:11,
     }
 
     function applyBrandAssets(){
-      const authLogo=$('.auth-logo img');if(authLogo){authLogo.src='/temuul-mark.png?v=3.2.0';authLogo.alt='Тэмүүл';}
-      $$('.app-logo').forEach(image=>{image.src='/temuul-mark.png?v=3.2.0';image.alt='Тэмүүл';});
+      const authLogo=$('.auth-logo img');if(authLogo){authLogo.src='/temuul-mark.png?v=4.0.0';authLogo.alt='Тэмүүл';}
+      $$('.app-logo').forEach(image=>{image.src='/temuul-mark.png?v=4.0.0';image.alt='Тэмүүл';});
     }
 
     async function startApp(){
@@ -5970,6 +6007,21 @@ version:11,
         identity:()=>({fb:firebaseReadyBundle,user:firebaseCurrentUser,scope:session.mode==='cloud'?session.firebaseUid:'device'}),
         data:()=>({profile,pet:petState,examDays:(state.study?.exams||[]).map(e=>e.date),level:petLevelInfo(),progress:progress(today()),tasks:visibleTasks(today()),get events(){return reminderEvents({includeFired:false});}}),
         savePet:()=>{savePet();renderPet();},reward:awardPetXP,registerPushDevice});
+      try{globalThis.TemuulNova?.init({
+        tr,esc,toast,today,uid,switchPage,periods:STUDY_PERIODS,
+        snapshot:()=>({session,user:firebaseCurrentUser,fb:firebaseReadyBundle,verified:session.mode==='device'||!!(session.firebaseUid&&session.firebaseUid===cloudMeta.uid&&(firebaseCurrentUser?.uid===session.firebaseUid||!navigator.onLine)),pet:petState,level:petLevelInfo().level,streak:petStreak(),profile,state,focus:focusState,remaining:focusRemainingSeconds,classes:studyClassesForDay(new Date().getDay()||7)}),
+        addClasses(rows){state.study.classes.push(...normalizeStudy({classes:rows}).classes);save();renderStudy();renderReminder();},
+        prizes(receipts){
+          const wallet=petState.economy=TemuulGrowth.economy(petState.economy);
+          let changed=false;
+          for(const [id,prize] of Object.entries(receipts)){
+            const key='prize:nova:'+id;
+            if(!wallet.earnings[key]){wallet.earnings[key]={at:prize.at};changed=true}
+          }
+          if(changed){savePet();renderPet()}
+        },
+        artwork:petArtwork
+      })}catch(e){console.error('World failed to initialize',e)}
       applyBrandAssets();
       network();
       renderThemeToggle();
@@ -5997,19 +6049,23 @@ version:11,
       toast(navigator.onLine ? 'Үйлдэл амжилтгүй боллоо. Дахин оролдоно уу.' : 'Интернет холболт тасарсан байна.');
     });
 
-    startApp().catch(error => {
+    const startup=startApp().catch(error => {
       console.error('App startup failed:',error);
+      if(!session.active)showAuthScreen();
       setAuthError('App ачааллахад алдаа гарлаа. Интернетээ шалгаад refresh хийнэ үү.');
-    }).finally(async () => {
-      await introFinished;
+    });
+    introFinished.then(async () => {
+      const ready=await Promise.race([startup.then(()=>true),new Promise(r=>setTimeout(()=>r(false),1800))]);
+      if(!ready && !(session.active&&session.mode==='device'))showAuthScreen();
       document.querySelectorAll('.app,#authScreen,.nav').forEach(element=>element.inert=false);
       document.body.classList.remove('is-booting');
+      globalThis.TemuulNova?.queue();
       $('#bootScreen')?.classList.add('hidden');
       setTimeout(() => $('#bootScreen')?.remove(),350);
     });
   })();
 </script>
 
-  <script type="module" src="/games.js?v=3.2.0"></script>
+  <script type="module" src="/games.js?v=4.0.0"></script>
 </body>
 </html>

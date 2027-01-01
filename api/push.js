@@ -376,6 +376,7 @@ export async function runDue(stage=()=>{}){
 }
 export default async function handler(req,res){
   res.setHeader('Cache-Control','no-store');
+  if(process.env.VERCEL_ENV==='preview')return res.status(403).end();
   if(req.method==='GET'&&req.query?.health==='1'){
     const keys=JSON.parse(process.env.TEMUUL_PUSH_KEYS||'{}');
     const configured=Boolean(keys.privateKey&&keys.publicKey&&process.env.BLOB_READ_WRITE_TOKEN);

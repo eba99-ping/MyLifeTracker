@@ -4,6 +4,7 @@ import {runDue} from './push.js';
 
 const queue=new Queue();
 export default queue.handleNodeCallback(async (job,metadata)=>{
+  if(process.env.VERCEL_ENV==='preview')return;
   if(metadata.topicName!=='temuul-reminders'||!Number.isSafeInteger(job?.at))return;
   if(job.probe){
     if(job.probe===process.env.VERCEL_GIT_COMMIT_SHA){

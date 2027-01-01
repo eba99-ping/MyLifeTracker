@@ -1,3 +1,11 @@
+## 4.0.0 preview
+
+- [ ] Verify both taps, keyboard, reduced motion, offline cold start and no replay on tab changes.
+- [ ] Reorder, resize, remove, restore, reset, relaunch. Inspect the first task at 390×844.
+- [ ] Complete a task twice, rotate island, decorate, visit, revoke, retry a gift, open concurrently.
+- [ ] Keep an original schedule, test camera, missing fields, overlapping rows, cancel, confirm, reload and edit.
+- [ ] Run the real-device, private backend and rollback checks in RELEASE-4.md.
+
 # Тэмүүл v2.4 test checklist
 
 ### Daily greetings (v3.2.0)

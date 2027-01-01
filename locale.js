@@ -139,7 +139,7 @@ globalThis.TemuulLocale = (() => {
       if(entry.attr)entry.node.setAttribute(entry.attr,value);
       else entry.node.nodeValue=value;
     }
-    document.title=t('Тэмүүл — Personal Growth OS');
+    document.title=t('Тэмүүл — A New World','TEMÜÜL — A New World');
     for(const button of document.querySelectorAll('[data-language-toggle]')){
       button.textContent=language.toUpperCase();
       button.setAttribute('aria-label',t('Англи хэл рүү солих','Switch to Mongolian'));

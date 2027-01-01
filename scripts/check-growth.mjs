@@ -33,7 +33,7 @@ console.log('PASS: coin dedupe, deterministic offline purchases, nonnegative wal
 // Exercise the actual form and Focus handlers against an isolated DOM/state.
 const nodes=new Map();
 function node(selector){if(!nodes.has(selector))nodes.set(selector,{value:'',textContent:'',dataset:{},listeners:{},addEventListener(name,fn){this.listeners[name]=fn;}});return nodes.get(selector);}
-const integration=vm.createContext({Date,TemuulGrowth:G,$:node,state:{tasks:[{id:'one',title:'Read',time:'10:00'}],study:{assignments:[]},goals:[],reviews:{}},focusState:{settings:{minutes:25},active:null},petState:{},today:()=>date,visibleTasks(){return this.state.tasks;},uid:()=> 'focus-test',save(){},savePet(){},saveFocus(){},renderFocus(){},renderPet(){},toast(){},switchPage(){}});
+const integration=vm.createContext({tr:mn=>mn,Date,TemuulGrowth:G,$:node,state:{tasks:[{id:'one',title:'Read',time:'10:00'}],study:{assignments:[]},goals:[],reviews:{}},focusState:{settings:{minutes:25},active:null},petState:{},today:()=>date,visibleTasks(){return this.state.tasks;},uid:()=> 'focus-test',save(){},savePet(){},saveFocus(){},renderFocus(){},renderPet(){},toast(){},switchPage(){}});
 // Host functions do not use VM-global `this`.
 integration.visibleTasks=()=>integration.state.tasks;
 const section=(start,end)=>html.slice(html.indexOf(start),html.indexOf(end,html.indexOf(start)));

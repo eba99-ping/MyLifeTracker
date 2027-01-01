@@ -663,6 +663,6 @@ globalThis.TemuulWorld=(()=>{
     }
     clearTimeout(checkTimer);put('lockTest',null);put('scheduled',[]);put('sub',false);lastSync='';info('Энэ төхөөрөмжийн push унтарлаа.');
   }
-  return {init,account,page,notice,latest,earned,friends,compose,takePhoto,hasPhoto:()=>!!photo,
+  return {peers:()=>Array.from(friendsById.values(),({id,name})=>({id,name})),init,account,page,notice,latest,earned,friends,compose,takePhoto,hasPhoto:()=>!!photo,
     hiddenPet:()=>!pref?.pet,hiddenStats:()=>!pref?.stats,scheduleCard,push,enable,disable,syncPush,subscribed,testPush,info,request:()=>ctx.requestNotifications()};
 })();
