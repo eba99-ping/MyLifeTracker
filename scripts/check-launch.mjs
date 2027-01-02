@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 const html=fs.readFileSync('index.html','utf8');
+assert.match(html,/<div class="launch-brand">.*<strong>ТЭМҮҮЛ<\/strong>/);
+assert(!html.slice(html.indexOf('id="bootScreen"'),html.indexOf('id="authScreen"')).includes('Тэмүүлэл'));
 const node=()=>({hidden:false,disabled:false,handlers:{},addEventListener(type,fn){this.handlers[type]=fn},querySelector(){return {append(){}}},focus(){this.focused=true}});
 const start=node(),rocket=node();const stages=new Set(),timers=[];
 const context=vm.createContext({Promise,setTimeout(fn,ms){timers.push({fn,ms})},window:{matchMedia(){return {matches:false}}},document:{getElementById(id){return id==='launchStart'?start:id==='launchRocketButton'?rocket:{classList:{add(value){stages.add(value)}}}},querySelectorAll(){return []}}});

@@ -7,7 +7,8 @@ globalThis.TemuulLocale = (() => {
     'Тэмүүл — Personal Growth OS':'Temuul — Personal Growth OS',
     'Тэмүүл':'Temuul','Тэмүүлэл':'Temuul','ТЭМҮҮЛЭЛ':'TEMUUL',
     'Эхэлцгээе':'Let’s get started','Эхлэх':'Start','Хөөргөх':'Launch',
-    'Тэмүүлэл — Өдөр бүр өөдөө. Апп нээгдэж байна.':'Temuul — Opening your workspace.',
+    'ТЭМҮҮЛ':'TEMUUL','Тэмүүл аппыг нээх':'Open Temuul',
+    'Тэмүүл — Өдөр бүр өөдөө. Апп нээгдэж байна.':'Temuul — Opening your workspace.',
     'ТАНЫ ДАРААГИЙН АЛХАМ':'YOUR NEXT STEP',
     'Жижиг алхам. Том өөрчлөлт.':'Small steps. Big changes.',
     'Өөрийн хэмнэлээр, өөдөө.':'Move forward at your own pace.',
@@ -140,7 +141,7 @@ globalThis.TemuulLocale = (() => {
       if(entry.attr)entry.node.setAttribute(entry.attr,value);
       else entry.node.nodeValue=value;
     }
-    document.title=t('Тэмүүл — A New World','TEMÜÜL — A New World');
+    document.title=t('Тэмүүл — A New World','TEMUUL — A New World');
     for(const button of document.querySelectorAll('[data-language-toggle]')){
       button.textContent=language.toUpperCase();
       button.setAttribute('aria-label',t('Англи хэл рүү солих','Switch to Mongolian'));
